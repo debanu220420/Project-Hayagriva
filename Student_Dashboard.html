@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scholar Nexus - Student Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #131C2E;
+      --card: #192338;
+      --border: #1E2D45;
+      --border2: #243856;
+      --blue: #3B82F6;
+      --blue-dim: #1D4ED8;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --purple: #8B5CF6;
+      --text: #E2E8F0;
+      --sub: #94A3B8;
+      --muted: #475569;
+      --font: 'Sora', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; display: flex; }
+
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 { font-weight: 600; color: var(--text); }
+    p { font-weight: 400; color: var(--sub); font-size: 13px; }
+    .mono { font-family: var(--mono); }
+    .page-title { font-size: 16px; font-weight: 600; }
+    .card-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .value { font-size: 28px; font-weight: 600; font-family: var(--mono); }
+
+    /* Cards & Pills */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; transition: border-color 0.2s; }
+    .card:hover { border-color: var(--border2); }
+    
+    .pill { display: inline-flex; align-items: center; border-radius: 20px; padding: 3px 10px; font-size: 13px; font-family: var(--mono); white-space: nowrap; }
+    .pill.verified { background: rgba(16,185,129,0.12); color: #10B981; border: 1px solid rgba(16,185,129,0.25); }
+    .pill.pending { background: rgba(245,158,11,0.12); color: #F59E0B; border: 1px solid rgba(245,158,11,0.25); }
+    .pill.review { background: rgba(59,130,246,0.12); color: #60A5FA; border: 1px solid rgba(59,130,246,0.25); }
+
+    /* Buttons */
+    button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease; outline: none; }
+    .btn-primary { background: var(--blue); color: white; border: none; border-radius: 7px; padding: 8px 16px; font-family: var(--font); font-size: 13px; font-weight: 500; }
+    .btn-primary:hover { background: var(--blue-dim); transform: scale(0.98); box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+    .btn-secondary { background: transparent; color: var(--sub); border: 1px solid var(--border); border-radius: 7px; padding: 7px 14px; font-family: var(--font); font-size: 13px; font-weight: 500; }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-ghost { background: transparent; border: none; color: var(--sub); padding: 4px 8px; font-size: 12px; }
+    .btn-ghost:hover { color: var(--text); }
+
+    /* Sidebar */
+    .sidebar { width: 210px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; z-index: 100; }
+    .logo-area { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); height: 56px; }
+    .logo-sq { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, var(--blue), var(--green)); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); display: flex; align-items: center; justify-content: center; color: white; font-size: 13px; font-weight: 700; }
+    .logo-txt { display: flex; flex-direction: column; }
+    .logo-txt strong { font-size: 13px; font-weight: 600; line-height: 1.2; }
+    .logo-txt span { font-size: 10px; font-family: var(--mono); color: var(--muted); }
+
+    .nav-sections { flex: 1; overflow-y: auto; padding: 12px 10px; }
+    .nav-label { font-size: 10px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 14px 12px 4px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; font-size: 12px; font-weight: 500; color: var(--sub); text-decoration: none; transition: all 0.15s ease; border-left: 2px solid transparent; cursor: pointer; margin-bottom: 2px; }
+    .nav-item svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+    .nav-item:hover { background: rgba(59,130,246,0.07); color: var(--text); }
+    .nav-item.active { background: rgba(59,130,246,0.13); color: var(--blue); border-left: 2px solid var(--blue); padding-left: 8px; }
+
+    .sidebar-footer { border-top: 1px solid var(--border); padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #F59E0B, #EF4444); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+    .user-meta { display: flex; flex-direction: column; flex: 1; }
+    .user-meta strong { font-size: 12px; font-weight: 500; }
+    .user-meta span { font-size: 10px; font-family: var(--mono); color: var(--muted); }
+
+    /* Topbar */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { height: 52px; background: rgba(19, 28, 46, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 50; flex-shrink: 0; }
+    .top-left .page-title { font-size: 16px; font-weight: 600; line-height: 1.2; }
+    .top-left .page-subtitle { font-size: 11px; font-family: var(--mono); color: var(--muted); }
+    
+    /* Main Content */
+    .content-area { flex: 1; overflow-y: auto; background: var(--bg); padding: 20px; position: relative; }
+    .screen { display: none; opacity: 0; transition: opacity 0.15s ease; }
+    .screen.active { display: block; opacity: 1; animation: slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes slideUpFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grid Layouts */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .grid-half { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+    /* Stepper */
+    .stepper { display: flex; flex-direction: column; gap: 20px; position: relative; padding-left: 24px; margin-top: 10px; }
+    .stepper::before { content: ''; position: absolute; left: 8px; top: 12px; bottom: 12px; width: 2px; background: var(--border); z-index: 1; }
+    .step { position: relative; z-index: 2; }
+    .step-marker { position: absolute; left: -24px; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .step.completed .step-marker { background: var(--green); border-color: var(--green); }
+    .step.completed .step-marker::after { content: '✓'; color: white; font-size: 10px; font-weight: bold; }
+    .step.active .step-marker { border-color: var(--blue); background: var(--blue); box-shadow: 0 0 0 4px rgba(59,130,246,0.2); animation: pulse 2s infinite; }
+    .step-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    .step.completed .step-title { color: var(--green); }
+    .step.active .step-title { color: var(--blue); }
+    .step-desc { font-size: 12px; color: var(--sub); }
+    .step-time { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+    /* Helpers */
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .text-green { color: var(--green); } .text-amber { color: var(--amber); } .text-blue { color: var(--blue); } .text-muted { color: var(--muted); }
+
+    /* Toast & Spinner */
+    .toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 9999; }
+    .toast { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); transform: translateX(120%); opacity: 0; transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+    .toast.show { transform: translateX(0); opacity: 1; }
+    .spinner { border: 2px solid rgba(255,255,255,0.1); border-left-color: white; border-radius: 50%; width: 14px; height: 14px; animation: spin 1s linear infinite; display: inline-block; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo-area">
+      <div class="logo-sq">SN</div>
+      <div class="logo-txt">
+        <strong>Scholar Nexus</strong>
+        <span>Student Portal</span>
+      </div>
+    </div>
+
+    <div class="nav-sections">
+      <div class="nav-label">MY DASHBOARD</div>
+      <a class="nav-item active" data-target="screen-dash">
+        <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+        Overview
+      </a>
+      <a class="nav-item" data-target="screen-apps">
+        <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        My Applications
+      </a>
+      <a class="nav-item" data-target="screen-dbt">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"/><path d="M3 10h18M7 15h.01"/></svg>
+        Payment Tracker
+      </a>
+
+      <div class="nav-label" style="margin-top:16px;">PROFILE</div>
+      <a class="nav-item" data-target="screen-profile">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Profile
+      </a>
+      <a class="nav-item" data-target="screen-docs">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        DigiLocker Wallet
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar">DA</div>
+      <div class="user-meta">
+        <strong>Deepanand</strong>
+        <span>Aadhaar Verified</span>
+      </div>
+      <button class="btn-ghost" onclick="window.location.href='index.html'" title="Log Out" style="padding:4px; margin-left: auto;">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--red)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="page-title" id="tb-title">Overview</div>
+        <div class="page-subtitle" id="tb-sub">Welcome back, Deepanand</div>
+      </div>
+      <button class="btn-primary" id="apply-btn" onclick="simulateApply()">Apply for Scheme <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+    </header>
+
+    <main class="content-area">
+      <!-- DASHBOARD -->
+      <div class="screen active" id="screen-dash">
+        <div class="grid-3">
+          <div class="card" style="border-left: 3px solid var(--blue);">
+            <div class="label">ACTIVE APPLICATIONS</div>
+            <div class="value">2</div>
+            <div class="text-blue" style="font-size:11px; margin-top:4px;">1 Pending · 1 Verified</div>
+          </div>
+          <div class="card" style="border-left: 3px solid var(--green);">
+            <div class="label">TOTAL APPROVED</div>
+            <div class="value text-green">₹18,000</div>
+            <div class="text-muted" style="font-size:11px; margin-top:4px;">For Academic Year 2026</div>
+          </div>
+          <div class="card" style="border-left: 3px solid var(--amber);">
+            <div class="label">UPCOMING PAYMENTS</div>
+            <div class="value text-amber">₹18,000</div>
+            <div class="text-muted" style="font-size:11px; margin-top:4px;">Processing via PFMS</div>
+          </div>
+        </div>
+
+        <div class="grid-half">
+          <div class="card">
+            <div class="flex-between mb-3">
+              <div class="card-title" style="margin:0;">Recent Activity</div>
+              <span class="pill" style="border:1px solid var(--border);">Last 7 days</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <div style="width:8px; height:8px; border-radius:50%; background:var(--amber); margin-top:6px;"></div>
+                <div>
+                  <div style="font-size:13px; font-weight:600;">DBT Initiated</div>
+                  <div style="font-size:12px; color:var(--sub);">Payment of ₹18,000 for Tamil Pudhalvan Scheme has been initiated.</div>
+                  <div class="text-muted" style="font-size:10px; margin-top:2px;">Today, 10:45 AM</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <div style="width:8px; height:8px; border-radius:50%; background:var(--green); margin-top:6px;"></div>
+                <div>
+                  <div style="font-size:13px; font-weight:600;">Application Verified</div>
+                  <div style="font-size:12px; color:var(--sub);">Sairam Institutions has approved your application SN-04801.</div>
+                  <div class="text-muted" style="font-size:10px; margin-top:2px;">Yesterday, 2:15 PM</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <div style="width:8px; height:8px; border-radius:50%; background:var(--blue); margin-top:6px;"></div>
+                <div>
+                  <div style="font-size:13px; font-weight:600;">Application Submitted</div>
+                  <div style="font-size:12px; color:var(--sub);">You applied for GoI Post-Matric Scholarship (SC/ST).</div>
+                  <div class="text-muted" style="font-size:10px; margin-top:2px;">May 1, 2026</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Quick Actions</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="btn-secondary" style="justify-content:flex-start;">View Application Acknowledgement (PDF)</button>
+              <button class="btn-secondary" style="justify-content:flex-start;">Update Bank Account (DBT)</button>
+              <button class="btn-secondary" style="justify-content:flex-start;">Refresh DigiLocker Documents</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY APPLICATIONS -->
+      <div class="screen" id="screen-apps">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="flex-between mb-2">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="pill verified">VERIFIED</span>
+              <div style="font-size:16px; font-weight:600;">Tamil Pudhalvan Scheme</div>
+            </div>
+            <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹18,000</div>
+          </div>
+          <div class="mb-3" style="font-size:12px; color:var(--muted);">App ID: SN-04801 · Submitted: 01 May 2026</div>
+          <div class="stepper" style="flex-direction:row; gap:0; padding-left:0; margin-top:20px;">
+            <style>
+              .h-step { flex: 1; position: relative; text-align: center; }
+              .h-step::before { content: ''; position: absolute; left: 50%; right: -50%; top: 10px; height: 2px; background: var(--border); z-index: 1; }
+              .h-step:last-child::before { display: none; }
+              .h-step.completed::before { background: var(--green); }
+              .h-step-marker { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 2; margin-bottom: 8px; }
+              .h-step.completed .h-step-marker { background: var(--green); border-color: var(--green); color: white; font-size: 12px; }
+              .h-step.active .h-step-marker { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 4px rgba(59,130,246,0.2); }
+              .h-step-title { font-size: 11px; font-weight: 600; color: var(--sub); }
+              .h-step.completed .h-step-title { color: var(--text); }
+              .h-step.active .h-step-title { color: var(--blue); }
+            </style>
+            <div class="h-step completed"><div class="h-step-marker">✓</div><div class="h-step-title">Applied</div></div>
+            <div class="h-step completed"><div class="h-step-marker">✓</div><div class="h-step-title">Inst. Verify</div></div>
+            <div class="h-step completed"><div class="h-step-marker">✓</div><div class="h-step-title">Govt. Verify</div></div>
+            <div class="h-step active"><div class="h-step-marker"></div><div class="h-step-title">Payment</div></div>
+            <div class="h-step"><div class="h-step-marker"></div><div class="h-step-title">Credited</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-2">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span class="pill pending">PENDING</span>
+              <div style="font-size:16px; font-weight:600;">GoI Post-Matric Scholarship (SC/ST)</div>
+            </div>
+            <div class="mono text-muted" style="font-size:18px; font-weight:600;">₹20,000</div>
+          </div>
+          <div class="mb-3" style="font-size:12px; color:var(--muted);">App ID: SN-04805 · Submitted: 01 May 2026</div>
+          <div class="stepper" style="flex-direction:row; gap:0; padding-left:0; margin-top:20px;">
+            <div class="h-step completed"><div class="h-step-marker">✓</div><div class="h-step-title">Applied</div></div>
+            <div class="h-step active"><div class="h-step-marker"></div><div class="h-step-title">Inst. Verify</div></div>
+            <div class="h-step"><div class="h-step-marker"></div><div class="h-step-title">Govt. Verify</div></div>
+            <div class="h-step"><div class="h-step-marker"></div><div class="h-step-title">Payment</div></div>
+            <div class="h-step"><div class="h-step-marker"></div><div class="h-step-title">Credited</div></div>
+          </div>
+          <div class="text-amber" style="font-size:12px; margin-top:16px; padding:8px; background:rgba(245,158,11,0.1); border-radius:6px;">
+            Pending verification from Sairam Institutions Nodal Officer.
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT TRACKER -->
+      <div class="screen" id="screen-dbt">
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+          <div class="flex-between mb-4 pb-4" style="border-bottom:1px solid var(--border);">
+            <div>
+              <div class="card-title" style="margin:0;">Tamil Pudhalvan Scheme</div>
+              <div class="text-muted" style="font-size:12px;">Amount: <strong class="text-text mono">₹18,000</strong></div>
+            </div>
+            <div class="mono text-blue" style="font-size:12px; background:rgba(59,130,246,0.1); padding:4px 8px; border-radius:4px;">Txn: DBT-99214-X</div>
+          </div>
+
+          <div class="stepper">
+            <div class="step completed">
+              <div class="step-marker"></div>
+              <div class="step-title">Disbursement Initiated</div>
+              <div class="step-desc">Government has initiated the payment mandate.</div>
+              <div class="step-time">04 May 2026, 10:45 AM</div>
+            </div>
+            <div class="step completed">
+              <div class="step-marker"></div>
+              <div class="step-title">PFMS Batch Created</div>
+              <div class="step-desc">Payment instructions sent to Public Financial Management System.</div>
+              <div class="step-time">04 May 2026, 11:30 AM</div>
+            </div>
+            <div class="step active">
+              <div class="step-marker"></div>
+              <div class="step-title">Bank Processing</div>
+              <div class="step-desc">Awaiting confirmation from your bank (State Bank of India).</div>
+              <div class="step-time">In Progress...</div>
+            </div>
+            <div class="step">
+              <div class="step-marker"></div>
+              <div class="step-title">Amount Credited</div>
+              <div class="step-desc">₹18,000 successfully deposited to A/c ending in 3341.</div>
+            </div>
+          </div>
+          
+          <div style="margin-top:24px; padding:12px; border:1px solid var(--border); border-radius:8px; font-size:12px; color:var(--sub);">
+            <strong>Note:</strong> Bank processing typically takes 1-2 business days. If not credited by 06 May 2026, please contact the nodal officer.
+          </div>
+        </div>
+      </div>
+
+      <!-- OTHER SCREENS -->
+      <div class="screen" id="screen-profile"><div class="card">Profile details locked. Sourced from Aadhaar.</div></div>
+      <div class="screen" id="screen-docs"><div class="card">DigiLocker documents integrated.</div></div>
+
+    </main>
+  </div>
+
+  <script>
+    const navItems = document.querySelectorAll('.nav-item');
+    const screens = document.querySelectorAll('.screen');
+    const tbTitle = document.getElementById('tb-title');
+    const tbSub = document.getElementById('tb-sub');
+
+    const meta = {
+      'screen-dash': { t: 'Overview', s: 'Welcome back, Deepanand' },
+      'screen-apps': { t: 'My Applications', s: 'Track your scholarship status' },
+      'screen-dbt': { t: 'Payment Tracker', s: 'Live DBT status via PFMS' },
+      'screen-profile': { t: 'My Profile', s: 'Aadhaar Verified Account' },
+      'screen-docs': { t: 'DigiLocker Wallet', s: 'Auto-fetched academic records' }
+    };
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        const targetId = item.getAttribute('data-target');
+        screens.forEach(s => s.classList.remove('active'));
+        document.getElementById(targetId).classList.add('active');
+        tbTitle.textContent = meta[targetId].t;
+        tbSub.textContent = meta[targetId].s;
+      });
+    });
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast show';
+      toast.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--blue)" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg> ${msg}`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function simulateApply() {
+      const btn = document.getElementById('apply-btn');
+      const original = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span> Preparing Wizard...';
+      btn.style.pointerEvents = 'none';
+      setTimeout(() => {
+        btn.innerHTML = original;
+        btn.style.pointerEvents = 'auto';
+        showToast('API not integrated: Cannot launch wizard here.');
+      }, 1000);
+    }
+  </script>
+  <div id="toast-container" class="toast-container"></div>
+</body>
+</html>

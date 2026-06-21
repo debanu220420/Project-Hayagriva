@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scholar Nexus - Technical Analysis Report</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B1120;
+      --card: #131C2E;
+      --border: #1E2D45;
+      --blue: #3B82F6;
+      --green: #10B981;
+      --purple: #8B5CF6;
+      --amber: #F59E0B;
+      --text: #E2E8F0;
+      --sub: #94A3B8;
+      --accent: #38BDF8;
+      --font: 'Outfit', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 60px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 40px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      border-radius: 16px;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      background: linear-gradient(to right, #fff, var(--sub));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    section {
+      margin-bottom: 50px;
+    }
+
+    h2 {
+      font-size: 24px;
+      color: var(--blue);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h2::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: var(--blue);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .jargon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .jargon-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .jargon-item strong {
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .jargon-item p {
+      font-size: 13px;
+      color: var(--sub);
+    }
+
+    .tech-pill {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--blue);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: var(--mono);
+      margin: 4px;
+    }
+
+    .status-list {
+      list-style: none;
+    }
+
+    .status-list li {
+      margin-bottom: 12px;
+      padding-left: 28px;
+      position: relative;
+      font-size: 15px;
+    }
+
+    .status-list li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .status-list li.lack::before {
+      content: '⚠';
+      color: var(--amber);
+    }
+
+    .category-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(16, 185, 129, 0.05));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+      border-left: 4px solid var(--purple);
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+      color: var(--sub);
+      font-size: 12px;
+      font-family: var(--mono);
+      opacity: 0.6;
+    }
+
+    @media print {
+      body {
+        background: white;
+        color: black;
+        padding: 0;
+      }
+
+      .container {
+        border: none;
+        box-shadow: none;
+        width: 100%;
+        max-width: 100%;
+        padding: 20px;
+      }
+
+      h1,
+      h2 {
+        color: #000;
+        -webkit-text-fill-color: black;
+      }
+
+      .jargon-item {
+        border: 1px solid #ddd;
+        page-break-inside: avoid;
+      }
+
+      .tech-pill {
+        border: 1px solid #ddd;
+        color: black;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <header>
+      <div class="logo-badge">SN</div>
+      <h1>Scholar Nexus</h1>
+      <div class="subtitle">Technical Analysis & Scaling Roadmap</div>
+    </header>
+
+    <section>
+      <h2>1. Application Category</h2>
+      <div class="category-box">
+        <p>Scholar Nexus is defined as a <strong>Multitenant GovTech SaaS (Software as a Service)</strong> platform.</p>
+        <ul style="margin-left: 20px; margin-top: 10px; font-size: 14px; color: var(--sub);">
+          <li><strong>G2C (Gov-to-Citizen):</strong> Student-facing portal for benefit discovery.</li>
+          <li><strong>G2I (Gov-to-Institution):</strong> B2B style portal for educational nodal officers.</li>
+          <li><strong>BPM (Business Process Management):</strong> Complex verification workflows (L1/L2).</li>
+          <li><strong>Fintech (Social Benefit):</strong> DBT/PFMS orchestration for high-volume transactions.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Glossary: Jargon & Abbreviations</h2>
+      <div class="jargon-grid">
+        <div class="jargon-item">
+          <strong>DBT (Direct Benefit Transfer)</strong>
+          <p>Direct credit of funds into Aadhaar-linked bank accounts via APBS (Aadhaar Payment Bridge System).</p>
+        </div>
+        <div class="jargon-item">
+          <strong>PFMS</strong>
+          <p>Public Financial Management System - the backend backbone for all Indian govt scheme payments.</p>
+        </div>
+        <div class="jargon-item">
+          <strong>UIDAI / Aadhaar</strong>
+          <p>Biometric-based digital identity provider for e-KYC and authentication.</p>
+        </div>
+        <div class="jargon-item">
+          <strong>DigiLocker</strong>
+          <p>MeitY's digital wallet for authentic documents, reducing manual uploads and forgery.</p>
+        </div>
+        <div class="jargon-item">
+          <strong>L1 / L2 Verification</strong>
+          <p>Level 1 (Institution) and Level 2 (Government) scrutiny of applications before payment.</p>
+        </div>
+        <div class="jargon-item">
+          <strong>DPDP Act 2023</strong>
+          <p>The Digital Personal Data Protection Act, ensuring citizen data is handled with consent.</p>
+        </div>
+        <div class="jargon-item">
+          <strong>ASA / AUA</strong>
+          <p>Aadhaar Service/Authentication Agency - the technical gateways for Aadhaar interaction.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. System Status (How it works now)</h2>
+      <ul class="status-list">
+        <li><strong>Simulated Integrations:</strong> Features logic for DigiLocker fetch and Aadhaar OTP verification.
+        </li>
+        <li><strong>Role-Based Access:</strong> Distinct interfaces for Government Admins, Institution Nodals, and
+          Students.</li>
+        <li><strong>Interactive Wizard:</strong> Multi-step student application flow with auto-eligibility logic.</li>
+        <li><strong>API Health Monitoring:</strong> Dashboard to track UIDAI/DigiLocker endpoint status and latency.
+        </li>
+        <li><strong>SaaS Branding:</strong> Dynamic theme/content updates for different institutions (e.g. Sairam
+          Institutions).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Current Gaps (What it lacks)</h2>
+      <ul class="status-list">
+        <li class="lack"><strong>Persistence Layer:</strong> Data is not stored in a database (resets on refresh).</li>
+        <li class="lack"><strong>Real-time Sync:</strong> Approval in one dashboard doesn't propagate to others without
+          backend logic.</li>
+        <li class="lack"><strong>Document OCR:</strong> Lacks real machine-learning based verification for manual
+          uploads.</li>
+        <li class="lack"><strong>Authentication:</strong> Missing production-grade Auth (like Keycloak or Firebase
+          Auth).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Technology Roadmap</h2>
+      <div style="display: flex; gap: 40px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 300px;">
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--sub);">Current Tech Stack</h3>
+          <div class="tech-pill">HTML5 / CSS3 (Vanilla)</div>
+          <div class="tech-pill">JavaScript (ES6+)</div>
+          <div class="tech-pill">SVG Icons</div>
+          <div class="tech-pill">Google Fonts API</div>
+        </div>
+        <div style="flex: 1; min-width: 300px;">
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--sub);">Scaling Stack (National Level)</h3>
+          <div class="tech-pill" style="color: var(--purple); border-color: var(--purple);">Next.js (Web Frontend)</div>
+          <div class="tech-pill" style="color: var(--purple); border-color: var(--purple);">Go / Node.js (Microservices)
+          </div>
+          <div class="tech-pill" style="color: var(--purple); border-color: var(--purple);">PostgreSQL / MongoDB (DB)
+          </div>
+          <div class="tech-pill" style="color: var(--purple); border-color: var(--purple);">Kubernetes / Docker (Infra)
+          </div>
+          <div class="tech-pill" style="color: var(--purple); border-color: var(--purple);">Redis (Cache / Rate
+            Limiting)</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Generated by Scholar Nexus Technical Team &bull; May 2026 &bull; Anand
+    </div>
+  </div>
+
+</body>
+
+</html>

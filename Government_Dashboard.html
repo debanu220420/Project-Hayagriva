@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scholar Nexus - Admin Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #131C2E;
+      --card: #192338;
+      --border: #1E2D45;
+      --border2: #243856;
+      --blue: #3B82F6;
+      --blue-dim: #1D4ED8;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --purple: #8B5CF6;
+      --text: #E2E8F0;
+      --sub: #94A3B8;
+      --muted: #475569;
+      --font: 'Sora', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; display: flex; }
+
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 { font-weight: 600; color: var(--text); }
+    p { font-weight: 400; color: var(--sub); font-size: 13px; }
+    .mono { font-family: var(--mono); }
+    .page-title { font-size: 16px; font-weight: 600; }
+    .card-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .value { font-size: 28px; font-weight: 600; font-family: var(--mono); }
+
+    /* Cards & Pills */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; transition: border-color 0.2s; }
+    .card:hover { border-color: var(--border2); }
+    
+    .pill { display: inline-flex; align-items: center; border-radius: 20px; padding: 3px 10px; font-size: 13px; font-family: var(--mono); white-space: nowrap; }
+    .pill.verified { background: rgba(16,185,129,0.12); color: #10B981; border: 1px solid rgba(16,185,129,0.25); }
+    .pill.pending { background: rgba(245,158,11,0.12); color: #F59E0B; border: 1px solid rgba(245,158,11,0.25); }
+    .pill.review { background: rgba(59,130,246,0.12); color: #60A5FA; border: 1px solid rgba(59,130,246,0.25); }
+    .pill.rejected { background: rgba(239,68,68,0.10); color: #EF4444; border: 1px solid rgba(239,68,68,0.20); }
+    .pill.eligible { background: rgba(16,185,129,0.12); color: #10B981; border: 1px solid rgba(16,185,129,0.25); }
+
+    /* Buttons */
+    button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease; outline: none; }
+    .btn-primary { background: var(--blue); color: white; border: none; border-radius: 7px; padding: 8px 16px; font-family: var(--font); font-size: 13px; font-weight: 500; }
+    .btn-primary:hover { background: var(--blue-dim); transform: scale(0.98); box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-secondary { background: transparent; color: var(--sub); border: 1px solid var(--border); border-radius: 7px; padding: 7px 14px; font-family: var(--font); font-size: 13px; font-weight: 500; }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-ghost { background: transparent; border: none; color: var(--sub); padding: 4px 8px; font-size: 12px; }
+    .btn-ghost:hover { color: var(--text); }
+
+    /* Sidebar */
+    .sidebar { width: 210px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; z-index: 100; }
+    .logo-area { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); height: 56px; }
+    .logo-sq { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, var(--blue), var(--green)); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); display: flex; align-items: center; justify-content: center; color: white; font-size: 13px; font-weight: 700; }
+    .logo-txt { display: flex; flex-direction: column; }
+    .logo-txt strong { font-size: 13px; font-weight: 600; line-height: 1.2; }
+    .logo-txt span { font-size: 10px; font-family: var(--mono); color: var(--muted); }
+
+    .nav-sections { flex: 1; overflow-y: auto; padding: 12px 10px; }
+    .nav-sections::-webkit-scrollbar { width: 4px; }
+    .nav-sections::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+    .nav-sections:hover::-webkit-scrollbar-thumb { background: var(--border2); }
+    .nav-label { font-size: 10px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 14px 12px 4px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; font-size: 12px; font-weight: 500; color: var(--sub); text-decoration: none; transition: all 0.15s ease; border-left: 2px solid transparent; cursor: pointer; margin-bottom: 2px; }
+    .nav-item svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+    .nav-item:hover { background: rgba(59,130,246,0.07); color: var(--text); }
+    .nav-item.active { background: rgba(59,130,246,0.13); color: var(--blue); border-left: 2px solid var(--blue); padding-left: 8px; }
+
+    .sidebar-footer { border-top: 1px solid var(--border); padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3B82F6, #10B981); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+    .user-meta { display: flex; flex-direction: column; flex: 1; }
+    .user-meta strong { font-size: 12px; font-weight: 500; }
+    .user-meta span { font-size: 10px; font-family: var(--mono); color: var(--muted); }
+
+    /* Topbar */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { height: 52px; background: rgba(19, 28, 46, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 50; flex-shrink: 0; }
+    .top-left { display: flex; flex-direction: column; }
+    .top-left .page-title { font-size: 16px; font-weight: 600; line-height: 1.2; }
+    .top-left .page-subtitle { font-size: 11px; font-family: var(--mono); color: var(--muted); }
+    .top-right { display: flex; align-items: center; gap: 12px; }
+    
+    .live-badge { background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.25); color: #10B981; border-radius: 20px; padding: 4px 12px; font-size: 11px; font-family: var(--mono); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* Main Content */
+    .content-area { flex: 1; overflow-y: auto; background: var(--bg); padding: 20px; position: relative; }
+    .content-area::-webkit-scrollbar { width: 4px; }
+    .content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .content-area::-webkit-scrollbar-track { background: transparent; }
+
+    .screen { display: none; opacity: 0; transition: opacity 0.15s ease; }
+    .screen.active { display: block; opacity: 1; animation: slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes slideUpFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grid Layouts */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .grid-12 { display: grid; grid-template-columns: 2fr 1.2fr 0.8fr; gap: 12px; margin-bottom: 20px; }
+    .grid-half { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+    /* Metric Cards */
+    .metric-card { border-left-width: 3px; border-radius: 0 10px 10px 0; padding: 16px; }
+    .metric-card.blue { border-left-color: var(--blue); }
+    .metric-card.green { border-left-color: var(--green); }
+    .metric-card.amber { border-left-color: var(--amber); }
+    .metric-card.red { border-left-color: var(--red); }
+    .metric-delta { font-size: 13px; font-family: var(--mono); margin-top: 4px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: 10px; font-family: var(--mono); text-transform: uppercase; color: var(--muted); padding: 8px 14px; text-align: left; font-weight: 500; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid rgba(30,45,69,0.6); }
+    tr:hover td { background: rgba(59,130,246,0.04); }
+    .td-mono { font-family: var(--mono); font-weight: 500; font-size: 14px; }
+
+    /* Funnel */
+    .funnel-row { display: flex; align-items: center; margin-bottom: 12px; }
+    .f-label { width: 80px; text-align: right; margin-right: 12px; font-family: var(--mono); font-size: 11px; color: var(--sub); }
+    .f-bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; margin-right: 12px; overflow: hidden; }
+    .f-bar-fill { height: 100%; border-radius: 4px; width: 0%; transition: width 0.9s ease-out; }
+    .f-val { width: 45px; font-family: var(--mono); font-size: 13px; color: var(--sub); font-weight: 600; }
+
+    /* Inputs */
+    .input { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 7px; padding: 10px 14px; color: var(--text); font-family: var(--font); font-size: 13px; outline: none; transition: border-color 0.2s; }
+    .input:focus { border-color: var(--blue); }
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-label { font-size: 11px; font-weight: 500; color: var(--muted); }
+    select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 32px; }
+
+    /* Wizard Progress */
+    .wizard-progress { display: flex; flex-direction: column; margin-bottom: 30px; position: relative; }
+    .prog-track { width: 100%; height: 4px; background: var(--border); border-radius: 2px; position: relative; margin-top: 14px; }
+    .prog-fill { position: absolute; left: 0; top: 0; height: 100%; background: var(--blue); border-radius: 2px; transition: width 0.4s ease; width: 20%; }
+    .prog-steps { display: flex; justify-content: space-between; position: absolute; top: 0; width: 100%; }
+    .prog-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--muted); transition: all 0.3s; }
+    .prog-dot.completed { border-color: var(--blue); background: var(--blue); color: white; }
+    .prog-dot.current { border-color: var(--blue); color: var(--blue); }
+    .prog-labels { display: flex; justify-content: space-between; margin-top: 12px; }
+    .prog-lbl { font-size: 11px; color: var(--sub); width: 60px; text-align: center; }
+
+    /* OTP */
+    .otp-container { display: flex; gap: 8px; justify-content: center; margin: 20px 0; }
+    .otp-box { width: 44px; height: 52px; background: var(--card); border: 1px solid var(--border); border-radius: 7px; text-align: center; font-size: 22px; font-family: var(--mono); font-weight: 600; color: var(--text); outline: none; }
+    .otp-box:focus { border-color: var(--blue); }
+
+    /* Fetch Cards */
+    .fetch-card { display: flex; align-items: center; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; transition: all 0.3s; }
+    .fc-icon { width: 40px; height: 40px; border-radius: 8px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; margin-right: 16px; position: relative; }
+    .fc-icon svg { width: 20px; height: 20px; stroke: var(--sub); fill: none; stroke-width: 1.5; }
+    .fc-info { flex: 1; }
+    .fc-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .fc-issuer { font-size: 11px; color: var(--muted); }
+    .fc-status { font-size: 11px; font-family: var(--mono); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+    .spinner { animation: spin 1s linear infinite; width: 14px; height: 14px; border: 2px solid transparent; border-top-color: currentColor; border-radius: 50%; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Modals & Toasts */
+    .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: none; align-items: center; justify-content: center; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 12px; width: 480px; padding: 24px; position: relative; transform: scale(0.95); transition: transform 0.2s ease; }
+    .overlay.show { display: flex; }
+    .overlay.show .modal { transform: scale(1); }
+    .close-btn { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--sub); cursor: pointer; font-size: 20px; }
+    
+    .toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 2000; }
+    .toast { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--blue); padding: 12px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 10px; animation: slideUp 0.3s ease forwards; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .toast.success { border-left-color: var(--green); }
+    .toast.amber { border-left-color: var(--amber); }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Utilities */
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+    .mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+    .text-green { color: var(--green); } .text-red { color: var(--red); } .text-amber { color: var(--amber); } .text-blue { color: var(--blue); }
+    .hidden { display: none !important; }
+
+    /* Custom Checkbox */
+    .checkbox-lbl { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--sub); cursor: pointer; margin-bottom: 12px; }
+    .checkbox-lbl input { appearance: none; width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); display: inline-block; position: relative; cursor: pointer; flex-shrink: 0; margin-top: 2px; }
+    .checkbox-lbl input:checked { background: var(--blue); border-color: var(--blue); }
+    .checkbox-lbl input:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+    /* Terminal */
+    .terminal { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 8px; padding: 16px; height: 400px; overflow-y: auto; font-family: var(--mono); font-size: 11px; }
+    .term-line { margin-bottom: 6px; display: flex; gap: 12px; }
+    .term-time { color: var(--muted); }
+    .term-method { width: 40px; color: var(--purple); font-weight: 600; }
+    .term-url { flex: 1; color: var(--sub); }
+    .term-status.ok { color: var(--green); }
+    .term-status.err { color: var(--amber); }
+    .term-latency { color: var(--muted); text-align: right; width: 50px; }
+
+    /* Panel Slide */
+    .side-panel { position: absolute; top: 0; right: -400px; width: 380px; height: 100%; background: var(--surface); border-left: 1px solid var(--border); box-shadow: -4px 0 15px rgba(0,0,0,0.3); transition: right 0.3s ease; z-index: 1001; overflow-y: auto; }
+    .side-panel.open { right: 0; }
+    .panel-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Specific UI tweaks */
+    .scheme-card { padding: 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; background: var(--card); }
+    .scheme-card.selected { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+    
+    #loader-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+
+  <!-- Initial Loader -->
+  <div id="loader-overlay">
+    <div class="logo-sq" style="width:64px; height:64px; font-size:24px; animation: pulse 1s infinite;">SN</div>
+    <div style="margin-top:20px; font-weight:600; color:var(--text);">Scholar Nexus</div>
+    <div style="font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:8px;">Booting systems...</div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="logo-area">
+      <div class="logo-sq">SN</div>
+      <div class="logo-txt">
+        <strong>Scholar Nexus</strong>
+        <span>Admin Console</span>
+      </div>
+    </div>
+
+    <div class="nav-sections">
+      <div class="nav-label">CORE</div>
+      <a class="nav-item active" data-target="screen-dashboard">
+        <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" data-target="screen-applications">
+        <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Applications
+      </a>
+      <a class="nav-item" data-target="screen-wizard">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Student Wizard
+      </a>
+      <a class="nav-item" data-target="screen-disbursements">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"/><path d="M3 10h18M7 15h.01"/></svg>
+        Disbursements
+      </a>
+
+      <div class="nav-label" style="margin-top:16px;">VERIFICATION</div>
+      <a class="nav-item" data-target="screen-aadhaar">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Aadhaar UIDAI
+      </a>
+      <a class="nav-item" data-target="screen-digilocker">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        DigiLocker
+      </a>
+
+      <div class="nav-label" style="margin-top:16px;">PLATFORM</div>
+      <a class="nav-item" data-target="screen-rules">
+        <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        Rule Engine
+      </a>
+      <a class="nav-item" data-target="screen-institutions">
+        <svg viewBox="0 0 24 24"><path d="M3 21h18M3 7v14M21 7v14M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M9 7h6M9 11h6M9 15h6"/></svg>
+        Institutions
+      </a>
+      <a class="nav-item" data-target="screen-reports">
+        <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        Reports
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar">AD</div>
+      <div class="user-meta">
+        <strong>Admin User</strong>
+        <span>super-admin</span>
+      </div>
+      <button class="btn-ghost" onclick="window.location.href='index.html'" title="Log Out" style="padding:4px; margin-left: auto;">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--red)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="page-title" id="tb-title">Overview Dashboard</div>
+        <div class="page-subtitle" id="tb-sub">May 2026 · Tamil Nadu · 7 Institutions</div>
+      </div>
+      <div class="top-right">
+        <div class="live-badge"><div class="live-dot"></div> Live</div>
+        <button class="btn-secondary" onclick="showToast('API not integrated yet', 'amber')">Export</button>
+        <button class="btn-primary" id="tb-btn" onclick="showToast('API not integrated yet', 'amber')">+ New Scheme</button>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- PANEL OVERLAY -->
+      <div class="overlay" id="app-overlay"></div>
+      
+      <!-- SCREEN 1: DASHBOARD -->
+      <div class="screen active" id="screen-dashboard">
+        <div class="grid-4">
+          <div class="card metric-card blue">
+            <div class="label">APPLICATIONS</div>
+            <div class="value" id="count-apps">0</div>
+            <div class="metric-delta text-green">▲ 18% vs April</div>
+          </div>
+          <div class="card metric-card green">
+            <div class="label">VERIFIED</div>
+            <div class="value" id="count-veri">0</div>
+            <div class="metric-delta">64.5% verification rate</div>
+          </div>
+          <div class="card metric-card amber">
+            <div class="label">DISBURSED</div>
+            <div class="value">₹2.4 Cr</div>
+            <div class="metric-delta text-green">▲ 97.2% DBT success</div>
+          </div>
+          <div class="card metric-card red">
+            <div class="label">PENDING REVIEW</div>
+            <div class="value" id="count-pend">0</div>
+            <div class="metric-delta text-red">▼ Flagged by engine</div>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <!-- Col A -->
+          <div class="card" style="padding:0; display:flex; flex-direction:column;">
+            <div class="flex-between" style="padding: 16px;">
+              <div class="card-title" style="margin:0;">Recent Applications</div>
+              <div style="background: rgba(255,255,255,0.04); border-radius:6px; padding:3px; display:flex;">
+                <button class="btn-ghost recent-filter-btn" style="background:var(--surface); color:var(--text); border-radius:4px;" onclick="filterRecent('All', this)">All</button>
+                <button class="btn-ghost recent-filter-btn" onclick="filterRecent('Pending', this)">Pending</button>
+                <button class="btn-ghost recent-filter-btn" onclick="filterRecent('Verified', this)">Verified</button>
+              </div>
+            </div>
+            <table style="width:100%;">
+              <thead>
+                <tr>
+                  <th>Student</th><th>Scheme</th><th>Aadhaar</th><th>DigiLocker</th><th>Status</th><th>Amount</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-apps-tbody">
+                <tr><td>Deepanand</td><td>Tamil Pudhalvan</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill verified">Verified</span></td><td class="td-mono">₹18,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+                <tr><td>Arun Kumar</td><td>CM Research Fellowship</td><td class="text-amber">⏳ Sent</td><td class="text-amber">⏳ Pull</td><td><span class="pill pending">Pending</span></td><td class="td-mono">₹25,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+                <tr><td>Divya Selvam</td><td>Moovalur Ramamirtham</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill review">Review</span></td><td class="td-mono">₹12,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+                <tr><td>Aarthi Saravanan</td><td>Pudhumai Pen Thittam</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill verified">Verified</span></td><td class="td-mono">₹18,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+                <tr><td>Meena Pillai</td><td>TN Adi Dravidar Welfare</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill verified">Verified</span></td><td class="td-mono">₹20,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+                <tr><td>Suresh Babu</td><td>Naan Mudhalvan</td><td class="text-amber">⏳ Sent</td><td class="text-green">✓ Auto</td><td><span class="pill pending">Pending</span></td><td class="td-mono">₹30,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Col B -->
+          <div class="card">
+            <div class="flex-between mb-4">
+              <div class="card-title" style="margin:0;">Verification Funnel</div>
+              <span class="pill" style="border:1px solid var(--border); color:var(--muted);">real-time</span>
+            </div>
+            <div id="funnel-container">
+              <div class="funnel-row"><div class="f-label">Applied</div><div class="f-bar-track"><div class="f-bar-fill" style="background:var(--blue);" data-w="100%"></div></div><div class="f-val">4,812</div></div>
+              <div class="funnel-row"><div class="f-label">Aadhaar ✓</div><div class="f-bar-track"><div class="f-bar-fill" style="background:#60A5FA;" data-w="88%"></div></div><div class="f-val">4,234</div></div>
+              <div class="funnel-row"><div class="f-label">DigiLocker</div><div class="f-bar-track"><div class="f-bar-fill" style="background:var(--green);" data-w="76%"></div></div><div class="f-val">3,657</div></div>
+              <div class="funnel-row"><div class="f-label">Eligible</div><div class="f-bar-track"><div class="f-bar-fill" style="background:#34D399;" data-w="64%"></div></div><div class="f-val">3,104</div></div>
+              <div class="funnel-row"><div class="f-label">DBT Done</div><div class="f-bar-track"><div class="f-bar-fill" style="background:var(--amber);" data-w="55%"></div></div><div class="f-val">2,641</div></div>
+            </div>
+            <div style="font-family:var(--mono); font-size:11px; color:var(--green); margin-top:14px;">Avg. verification time: 4.2s vs 60-90 days (manual)</div>
+          </div>
+
+          <!-- Col C -->
+          <div class="card">
+            <div class="flex-between mb-4">
+              <div class="card-title" style="margin:0;">System Alerts</div>
+              <span class="pill" style="background:rgba(245,158,11,0.1); color:var(--amber);">3 active</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div style="border-left:3px solid var(--amber); padding-left:10px;">
+                <div style="font-size:13px; font-weight:600; color:var(--amber);">Deduplication Flag</div>
+                <div style="font-size:11px; color:var(--sub); margin-bottom:4px;">2 Aadhaar entries matched across schemes</div>
+                <div class="flex-between"><span style="font-size:10px; color:var(--muted);">2 min ago</span> <button class="btn-ghost" style="border:1px solid var(--border);">Investigate</button></div>
+              </div>
+              <div style="border-left:3px solid var(--blue); padding-left:10px;">
+                <div style="font-size:13px; font-weight:600; color:var(--blue);">DigiLocker Sync Complete</div>
+                <div style="font-size:11px; color:var(--sub); margin-bottom:4px;">NAD marksheet batch — 847 fetched</div>
+                <div class="flex-between"><span style="font-size:10px; color:var(--muted);">14 min ago</span> <button class="btn-ghost" style="border:1px solid var(--border);">View Log</button></div>
+              </div>
+              <div style="border-left:3px solid var(--green); padding-left:10px;">
+                <div style="font-size:13px; font-weight:600; color:var(--green);">DBT Batch Credited</div>
+                <div style="font-size:11px; color:var(--sub); margin-bottom:4px;">₹18.4L transferred · 412 students · PFMS</div>
+                <div class="flex-between"><span style="font-size:10px; color:var(--muted);">1 hr ago</span> <button class="btn-ghost" style="border:1px solid var(--border);">Receipt</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-half">
+          <div class="card">
+            <div class="flex-between mb-4">
+              <div class="card-title" style="margin:0;">Active Schemes</div>
+              <button class="btn-ghost" onclick="document.querySelector('[data-target=screen-rules]').click()">Configure Rules →</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="flex-between" style="padding:10px; border:1px solid var(--border); border-radius:8px;">
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px;"><div style="width:8px; height:8px; border-radius:50%; background:var(--blue);"></div><strong style="font-size:13px;">Pudhumai Penn Scheme</strong></div>
+                  <div style="font-size:11px; color:var(--muted); margin-top:4px;">Govt · Income ≤ ₹2.5L · Aadhaar + DigiLocker</div>
+                </div>
+                <div style="text-align:right;"><div style="font-size:12px; margin-bottom:4px;">1,842 applicants</div><span class="pill" style="border:1px solid var(--border); color:var(--green);">Live</span></div>
+              </div>
+              <div class="flex-between" style="padding:10px; border:1px solid var(--border); border-radius:8px;">
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px;"><div style="width:8px; height:8px; border-radius:50%; background:var(--green);"></div><strong style="font-size:13px;">CM Research Fellowship</strong></div>
+                  <div style="font-size:11px; color:var(--muted); margin-top:4px;">Govt · GPA ≥ 75% · Manual shortlist</div>
+                </div>
+                <div style="text-align:right;"><div style="font-size:12px; margin-bottom:4px;">622 applicants</div><span class="pill" style="border:1px solid var(--border); color:var(--green);">Live</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex-between mb-4">
+              <div class="card-title" style="margin:0;">Platform Health</div>
+              <span class="pill" style="border:1px solid var(--border); color:var(--muted);">live</span>
+            </div>
+            <div style="display:flex; flex-direction:column;">
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid rgba(30,45,69,0.5);">
+                <div><div style="font-size:13px; font-weight:500;">Institutions Onboarded</div><div style="font-size:11px; color:var(--muted);">Phase 1 · Year 1</div></div>
+                <div class="mono" style="font-size:16px; font-weight:600; color:var(--blue);">7</div>
+              </div>
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid rgba(30,45,69,0.5);">
+                <div><div style="font-size:13px; font-weight:500;">DigiLocker Auto-fetch</div><div style="font-size:11px; color:var(--muted);">Marksheets + Aadhaar cards</div></div>
+                <div class="mono" style="font-size:16px; font-weight:600; color:var(--green);">76%</div>
+              </div>
+              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid rgba(30,45,69,0.5);">
+                <div><div style="font-size:13px; font-weight:500;">Avg. Verification Time</div><div style="font-size:11px; color:var(--muted);">vs 60–90 days manual process</div></div>
+                <div class="mono" style="font-size:16px; font-weight:600; color:var(--amber);">4.2s</div>
+              </div>
+              <div class="flex-between" style="padding:10px 0;">
+                <div><div style="font-size:13px; font-weight:500;">DBT Success Rate</div><div style="font-size:11px; color:var(--muted);">PFMS + Razorpay fallback</div></div>
+                <div class="mono" style="font-size:16px; font-weight:600; color:var(--green);">97.2%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: STUDENT WIZARD -->
+      <div class="screen" id="screen-wizard">
+        <div style="max-width:800px; margin:0 auto;">
+          <div class="wizard-progress">
+            <div class="prog-track"><div class="prog-fill" id="wiz-fill"></div></div>
+            <div class="prog-steps">
+              <div class="prog-dot current" id="dot1">1</div>
+              <div class="prog-dot" id="dot2">2</div>
+              <div class="prog-dot" id="dot3">3</div>
+              <div class="prog-dot" id="dot4">4</div>
+              <div class="prog-dot" id="dot5">5</div>
+            </div>
+            <div class="prog-labels">
+              <div class="prog-lbl">Details</div><div class="prog-lbl">Aadhaar</div><div class="prog-lbl">Documents</div><div class="prog-lbl">Schemes</div><div class="prog-lbl">Review</div>
+            </div>
+          </div>
+
+          <!-- Wiz Step 1 -->
+          <div id="wiz-step-1">
+            <h2 class="mb-2">Personal Details</h2>
+            <p class="mb-6">Enter baseline information. Fields marked * are mandatory.</p>
+            <div class="grid-half">
+              <div class="input-group"><div class="input-label">FULL NAME *</div><input type="text" class="input" value="Deepanand"></div>
+              <div class="input-group"><div class="input-label">DATE OF BIRTH *</div><input type="date" class="input" value="2005-08-14"></div>
+              <div class="input-group"><div class="input-label">GENDER *</div><select class="input" id="student-gender"><option>Female</option><option selected>Male</option></select></div>
+              <div class="input-group"><div class="input-label">CATEGORY *</div><select class="input" id="student-category"><option selected>SC</option><option>ST</option><option>OBC</option><option>General</option><option>Minority</option></select></div>
+              <div class="input-group"><div class="input-label">MOBILE NUMBER *</div><input type="tel" class="input" value="+91 9876543210"></div>
+              <div class="input-group"><div class="input-label">EMAIL ADDRESS</div><input type="email" class="input" value="deepanand@example.com"></div>
+              <div class="input-group"><div class="input-label">ANNUAL FAMILY INCOME *</div><input type="text" class="input" id="student-income" value="₹ 1,80,000"></div>
+              <div class="input-group"><div class="input-label">STATE OF DOMICILE *</div><select class="input"><option selected>Tamil Nadu</option><option>Kerala</option></select></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+              <button class="btn-primary" onclick="nextStep(2)">Next &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Wiz Step 2 -->
+          <div id="wiz-step-2" class="hidden" style="max-width:480px; margin:0 auto; text-align:center;">
+            <h2 class="mb-2">Verify student's Aadhaar identity</h2>
+            <p class="mb-6">An OTP will be sent to the student's Aadhaar-linked mobile number</p>
+            
+            <div id="aadhaar-input-section">
+              <input type="text" class="input mono" style="font-size:20px; text-align:center; letter-spacing:4px;" placeholder="XXXX-XXXX-XXXX" value="4521-8932-7821" maxlength="14">
+              <div style="font-size:11px; color:var(--muted); margin:12px 0 24px;">🔒 The Aadhaar number is never stored. Only VID token is used.</div>
+              <button class="btn-primary" style="width:100%; padding:12px;" id="btn-send-otp" onclick="sendOtp()">Send OTP</button>
+            </div>
+
+            <div id="otp-section" class="hidden">
+              <div class="text-green mb-4" style="font-size:14px; font-weight:500;">OTP sent to ●●●● ●●●● 7821 ✓</div>
+              <div class="otp-container">
+                <input type="text" class="otp-box" maxlength="1"><input type="text" class="otp-box" maxlength="1"><input type="text" class="otp-box" maxlength="1"><input type="text" class="otp-box" maxlength="1"><input type="text" class="otp-box" maxlength="1"><input type="text" class="otp-box" maxlength="1">
+              </div>
+              <button class="btn-primary mb-4" style="width:100%; padding:12px;" id="btn-verify-otp" onclick="verifyOtp()">Verify OTP</button>
+            </div>
+
+            <div id="aadhaar-success" class="hidden" style="display:flex; flex-direction:column; align-items:center;">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" class="mb-3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke-dasharray="60" stroke-dashoffset="0"/><path d="M22 4L12 14.01l-3-3" stroke-dasharray="30" stroke-dashoffset="0"/></svg>
+              <div class="text-green mb-2" style="font-size:18px; font-weight:600;">Aadhaar Verified Successfully</div>
+              <p class="mb-6">Identity confirmed · Deduplication check passed · No duplicate found</p>
+              <button class="btn-primary" onclick="nextStep(3)">Continue to Documents &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Wiz Step 3 -->
+          <div id="wiz-step-3" class="hidden">
+            <h2 class="mb-2">Fetching student documents automatically</h2>
+            <p class="mb-6">Scholar Nexus pulls verified documents directly from DigiLocker — no uploads needed</p>
+            
+            <div style="text-align:center; margin-bottom:24px;">
+              <button class="btn-primary" id="btn-start-fetch" onclick="startDigiLockerFetch()">Start Auto-Fetch</button>
+            </div>
+
+            <div class="grid-half">
+              <div class="fetch-card" id="fc-aadhaar">
+                <div class="fc-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" ry="2"/><path d="M7 8h10M7 12h10M7 16h4"/></svg></div>
+                <div class="fc-info"><div class="fc-title">Aadhaar Card</div><div class="fc-issuer">UIDAI</div></div>
+                <div class="fc-status text-muted">WAITING</div>
+              </div>
+              <div class="fetch-card" id="fc-10th">
+                <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                <div class="fc-info"><div class="fc-title">10th Marksheet</div><div class="fc-issuer">Tamil Nadu Board via NAD</div></div>
+                <div class="fc-status text-muted">WAITING</div>
+              </div>
+              <div class="fetch-card" id="fc-caste">
+                <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                <div class="fc-info"><div class="fc-title">Community Certificate</div><div class="fc-issuer">Govt of Tamil Nadu</div></div>
+                <div class="fc-status text-muted">WAITING</div>
+              </div>
+              <div class="fetch-card" id="fc-income">
+                <div class="fc-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <div class="fc-info"><div class="fc-title">Income Certificate</div><div class="fc-issuer">Revenue Dept, TN</div></div>
+                <div class="fc-status text-muted">WAITING</div>
+              </div>
+            </div>
+
+            <div id="fallback-zone" class="hidden card" style="border:1px dashed var(--amber); text-align:center; padding:32px; background:rgba(245,158,11,0.05); margin-bottom:24px;">
+              <div class="text-amber mb-2" style="font-weight:600;">Income Certificate not digitized. Please upload manually.</div>
+              <div style="font-size:12px; color:var(--sub); margin-bottom: 16px;">Drop PDF here or choose an upload method</div>
+              <div style="display:flex; justify-content:center; gap:12px;" id="upload-buttons-container">
+                <label class="btn-primary" style="cursor:pointer; display:inline-flex; align-items:center;">
+                  <input type="file" style="display:none;" accept=".pdf,.jpg,.png" onchange="handleManualUpload(this)">
+                  Upload from Computer
+                </label>
+                <button class="btn-secondary" style="display:inline-flex; align-items:center; gap:8px;" onclick="showToast('Dropbox Chooser API Invoked', 'blue')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L5 6l7 4-7 4 7 4 7-4-7-4 7-4zM5 16l7 4 7-4v4l-7 4-7-4z"/></svg> Upload from Dropbox
+                </button>
+              </div>
+              <div id="upload-status" class="hidden text-green" style="font-weight:500; font-size:13px; margin-top: 16px;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:16px; margin-top:24px;">
+              <div id="fetch-summary" style="font-size:13px; font-weight:500;"></div>
+              <button class="btn-primary hidden" id="btn-step3-next" onclick="nextStep(4)">Proceed to Scheme Selection &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Wiz Step 4 -->
+          <div id="wiz-step-4" class="hidden">
+            <h2 class="mb-2">Schemes the student qualifies for</h2>
+            <p class="mb-4">Eligibility computed automatically from the student's Aadhaar + documents + income data</p>
+            
+            <div style="background:rgba(16,185,129,0.08); border:1px solid var(--green); border-radius:8px; padding:12px; font-size:13px; color:var(--green); margin-bottom:20px;" id="scheme-eligibility-summary">
+              ✓ Based on student profile: SC category · Income ₹1.8L · TN domicile · 10th marks 87%
+            </div>
+
+            <div class="scheme-card selected">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill eligible">ELIGIBLE</span>
+                  <div style="font-size:16px; font-weight:600;">GoI Post-Matric Scholarship (SC/ST)</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹900–<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">Full fees + maintenance allowance (₹900–₹1,600/month for hostellers) socialjustice</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme1-checks">
+                ✓ Category: SC, ST · ✓ Income: ≤ ₹2.5 lakh
+              </div>
+              <label class="checkbox-lbl"><input type="checkbox" checked> Selected for application</label>
+            </div>
+            <div class="scheme-card selected">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill eligible">ELIGIBLE</span>
+                  <div style="font-size:16px; font-weight:600;">State Special Post-Matric Scholarship (SC/ST/SCC)</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹12,000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">For those who can't avail GoI scheme; covers fees + academic allowance scribd</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme2-checks">
+                ✓ Category: SC, ST, Scheduled Caste Converted to Christianity · ✓ Income: ≤ ₹2.5 lakh
+              </div>
+              <label class="checkbox-lbl"><input type="checkbox" checked> Selected for application</label>
+            </div>
+            <div class="scheme-card selected">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill eligible">ELIGIBLE</span>
+                  <div style="font-size:16px; font-weight:600;">Post-Matric Scholarship (BC/MBC/DNC/BCM)</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹12,000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">Fees + scholarship for ITI, Diploma, Degree courses bcmbcmw.tn+1</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme3-checks">
+                ✓ Category: Backward Classes, Most Backward Classes, Denotified Communities, Backward Class Muslims · ✓ Income: Income ceiling applies (varies)
+              </div>
+              <label class="checkbox-lbl"><input type="checkbox" checked> Selected for application</label>
+            </div>
+            <div class="scheme-card selected">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill eligible">ELIGIBLE</span>
+                  <div style="font-size:16px; font-weight:600;">Pudhumai Penn Scheme</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹1000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">₹1,000/month for UG girls studying in Govt. colleges gcesalem</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme4-checks">
+                ✓ Category: All communities — Girls only · ✓ Income: No income bar (Govt. school studied)
+              </div>
+              <label class="checkbox-lbl"><input type="checkbox" checked> Selected for application</label>
+            </div>
+            <div class="scheme-card selected">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill eligible">ELIGIBLE</span>
+                  <div style="font-size:16px; font-weight:600;">Tamil Pudhalvan Scheme</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹1000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">₹1,000/year for boys in government-aided Tamil medium schools gcesalem</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme5-checks">
+                ✓ Category: All communities — Boys only · ✓ Income: No income bar (Govt. school studied)
+              </div>
+              <label class="checkbox-lbl"><input type="checkbox" checked> Selected for application</label>
+            </div>
+            <div class="scheme-card">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill pending">CHECK CRITERIA</span>
+                  <div style="font-size:16px; font-weight:600;">Post-Matric Scholarship for Minorities</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹12,000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">Covers fees for Class XI to PhD; requires min. 50% marks annauniv</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme6-checks">
+                ✓ Category: Muslims, Christians, Sikhs, Buddhists, Jains, Parsis · ✓ Income: ≤ ₹2.0 lakh
+              </div>
+              <button class="btn-secondary" onclick="showToast('API not integrated yet', 'amber')">Express Interest</button>
+            </div>
+            <div class="scheme-card">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill pending">CHECK CRITERIA</span>
+                  <div style="font-size:16px; font-weight:600;">Merit-cum-Means Scholarship (Minorities)</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹12,000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">Merit-based; covers tuition + maintenance; not for LLB/MBA/MBBS socialjustice</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme7-checks">
+                ✓ Category: Same 6 minority communities · ✓ Income: ≤ ₹2.5 lakh
+              </div>
+              <button class="btn-secondary" onclick="showToast('API not integrated yet', 'amber')">Express Interest</button>
+            </div>
+            <div class="scheme-card">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill pending">CHECK CRITERIA</span>
+                  <div style="font-size:16px; font-weight:600;">Post-Matric Scholarship for Disabilities</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹12000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">₹12,000/year; needs UDID card + min. 40% marks gcesalem</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme8-checks">
+                ✓ Category: All communities — Differently Abled (≥40% disability) · ✓ Income: ≤ ₹2.5 lakh
+              </div>
+              <button class="btn-secondary" onclick="showToast('API not integrated yet', 'amber')">Express Interest</button>
+            </div>
+            <div class="scheme-card" style="opacity:0.6;">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill rejected">NOT ELIGIBLE</span>
+                  <div style="font-size:16px; font-weight:600;">PMSS – Engineering/Polytechnic (DTE Tamil Nadu)</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹12,000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">Full tuition & non-refundable fees paid to institution directly dte.tn</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme9-checks">
+                ✓ Category: SC/ST/BC/MBC (self-financing college students) · ✓ Income: ≤ ₹2.5 lakh
+              </div>
+              <button class="btn-secondary" disabled>Does not match your profile</button>
+            </div>
+            <div class="scheme-card" style="opacity:0.6;">
+              <div class="flex-between mb-2">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="pill rejected">NOT ELIGIBLE</span>
+                  <div style="font-size:16px; font-weight:600;">SC/ST Hosteller Higher Education Special Scholarship</div>
+                </div>
+                <div class="mono text-blue" style="font-size:18px; font-weight:600;">₹8000<span style="font-size:12px; font-weight:400; color:var(--muted);">/yr</span></div>
+              </div>
+              <div class="mb-3" style="font-size:12px; color:var(--muted);">₹8,000/year extra for hostellers; stackable with main scholarship gcesalem</div>
+              <div class="mb-3" style="font-size:12px; color:var(--sub);" id="scheme10-checks">
+                ✓ Category: SC, ST · ✓ Income: ≤ ₹2.5 lakh
+              </div>
+              <button class="btn-secondary" disabled>Does not match your profile</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:16px; margin-top:24px;">
+              <div style="font-size:13px; font-weight:500;">2 schemes selected · Estimated total: ₹38,000/year</div>
+              <button class="btn-primary" onclick="nextStep(5)">Continue &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Wiz Step 5 -->
+          <div id="wiz-step-5" class="hidden">
+            <h2 class="mb-2">Review the application</h2>
+            <p class="mb-6">Please verify all details before submitting. This cannot be edited after submission.</p>
+            
+            <div id="review-layout" class="grid-half">
+              <div class="card">
+                <div class="card-title">Application Summary</div>
+                <div style="font-size:12px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:12px;">
+                  <div class="label mb-1">Personal Details</div>
+                  Deepanand (Male) · DOB: 14/08/2005<br><span id="review-category">SC Category</span> · Income: ₹1.8L · TN Domicile
+                </div>
+                <div style="font-size:12px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:12px;">
+                  <div class="label mb-1">Identity</div>
+                  Aadhaar: ●●●● ●●●● 7821 <span class="text-green">✓ Verified</span> (VID token only)
+                </div>
+                <div style="font-size:12px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:12px;">
+                  <div class="label mb-1">Selected Schemes</div>
+                  1. Tamil Pudhalvan Scheme<br>2. TN Adi Dravidar Welfare<br>
+                  <strong class="text-blue mt-2" style="display:block;">Est. amount: ₹38,000/year</strong>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">Declaration & Submit</div>
+                <label class="checkbox-lbl"><input type="checkbox" id="c1"> I declare all information provided is accurate and truthful</label>
+                <label class="checkbox-lbl"><input type="checkbox" id="c2"> I consent to Aadhaar-based verification as per UIDAI guidelines</label>
+                <label class="checkbox-lbl"><input type="checkbox" id="c3"> I agree to data processing under DPDP Act 2023 for scholarship purposes</label>
+                <label class="checkbox-lbl"><input type="checkbox" id="c4"> I authorize DigiLocker document sharing with Scholar Nexus platform</label>
+                
+                <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:6px; margin:20px 0;">
+                  <div style="font-size:12px; margin-bottom:8px;">Digitally sign your application using Aadhaar e-Sign</div>
+                  <button class="btn-secondary w-100" style="width:100%;" id="btn-esign" onclick="doEsign()">Sign with Aadhaar e-Sign</button>
+                  <div id="esign-success" class="hidden text-green" style="font-size:13px; font-weight:600; text-align:center; padding:8px;">Application Signed ✓</div>
+                </div>
+
+                <button class="btn-primary" style="width:100%; padding:14px; font-size:14px;" id="btn-final-submit" disabled onclick="submitApplication()">Submit Application</button>
+              </div>
+            </div>
+
+            <!-- Success State -->
+            <div id="final-success" class="hidden" style="text-align:center; padding:40px 20px;">
+              <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" class="mb-4" style="margin:0 auto;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+              <h2 style="font-size:24px;" class="mb-2">Application Submitted Successfully!</h2>
+              <div class="mono text-blue mb-4" style="font-size:18px;">Application ID: SN-2026-TN-04812</div>
+              <p class="mb-2">The student will receive SMS updates on ●●●● 7821</p>
+              <p class="mb-4">Expected disbursement: July 2026 via DBT to the student's bank account</p>
+              <div style="display:flex; gap:12px; justify-content:center; margin-top:24px;">
+                <button class="btn-secondary" onclick="showToast('API not integrated yet', 'amber')">Download Acknowledgement (PDF)</button>
+                <button class="btn-primary" onclick="resetWizard()">+ Start New Application</button>
+                <button class="btn-secondary" onclick="document.querySelector('[data-target=screen-applications]').click()">Track Application &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: APPLICATIONS LIST & DETAIL -->
+      <div class="screen" id="screen-applications">
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin-bottom:20px; display:flex; gap:12px; align-items:center;" id="app-filters">
+          <input type="text" class="input" id="search-apps" style="flex:1;" placeholder="Search by name, Application ID, Aadhaar..." oninput="filterApps('search')">
+          <button class="btn-ghost app-filter-btn active-filter" style="background:rgba(255,255,255,0.05);" onclick="filterApps('All', this)">All</button>
+          <button class="btn-ghost app-filter-btn" onclick="filterApps('Verified', this)">Verified</button>
+          <button class="btn-ghost app-filter-btn" onclick="filterApps('Pending', this)">Pending</button>
+          <button class="btn-ghost app-filter-btn" onclick="filterApps('Review', this)">Review</button>
+          <button class="btn-ghost app-filter-btn" onclick="filterApps('Rejected', this)">Rejected</button>
+          <select class="input" style="width:140px;"><option>Scheme ▾</option></select>
+          <select class="input" style="width:140px;"><option>Institution ▾</option></select>
+        </div>
+
+        <div class="card" style="padding:0;">
+          <table style="width:100%;">
+            <thead>
+              <tr>
+                <th>App ID</th><th>Student Name</th><th>Scheme</th><th>Aadhaar</th><th>DigiLocker</th><th>Status</th><th>Amount</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="apps-tbody">
+              <tr><td class="td-mono text-muted">SN-04801</td><td>Deepanand</td><td>Tamil Pudhalvan Scheme</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill verified">Verified</span></td><td class="td-mono">₹18,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+              <tr><td class="td-mono text-muted">SN-04802</td><td>Arun Kumar</td><td>Merit-cum-Means Scholarship</td><td class="text-amber">⏳ Sent</td><td class="text-amber">⏳ Pull</td><td><span class="pill pending">Pending</span></td><td class="td-mono">₹25,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+              <tr><td class="td-mono text-muted">SN-04803</td><td>Divya Selvam</td><td>Post-Matric Scholarship for Minorities</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill review">Review</span></td><td class="td-mono">₹12,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+              <tr><td class="td-mono text-muted">SN-04804</td><td>Aarthi Saravanan</td><td>Pudhumai Penn Scheme</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill verified">Verified</span></td><td class="td-mono">₹18,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button></td></tr>
+              <tr id="row-4812"><td class="td-mono text-muted">SN-04812</td><td>Rajesh Pandian</td><td>GoI Post-Matric Scholarship (SC/ST)</td><td class="text-green">✓ OTP</td><td class="text-green">✓ Auto</td><td><span class="pill pending" id="pill-4812">Pending</span></td><td class="td-mono">₹20,000</td><td><button class="btn-ghost" onclick="openPanel()">[View]</button> <button class="btn-ghost text-green" onclick="approveApp()">[Approve]</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Detail Panel -->
+        <div class="side-panel" id="detail-panel">
+          <div class="panel-header">
+            <div>
+              <div style="font-weight:600; font-size:16px;">Rajesh Pandian</div>
+              <div class="mono text-muted" style="font-size:11px;">SN-2026-TN-04812</div>
+            </div>
+            <button class="close-btn" onclick="closePanel()">×</button>
+          </div>
+          <div style="padding:20px;">
+            <div class="card-title">1. IDENTITY</div>
+            <div style="font-size:12px; margin-bottom:20px; line-height:1.6;">
+              Aadhaar: <span class="text-green">✓ Verified via OTP</span><br>
+              VID Token: xxxx-xxxx-4912<br>
+              Dedup Engine: <span class="text-green">No duplicates found</span>
+            </div>
+
+            <div class="card-title">2. DOCUMENTS</div>
+            <div style="font-size:12px; margin-bottom:20px; line-height:1.6;">
+              <div class="flex-between"><span>Aadhaar Card</span><span class="text-green">Auto ✓</span></div>
+              <div class="flex-between"><span>10th Marksheet</span><span class="text-green">Auto ✓</span></div>
+              <div class="flex-between"><span>Community Cert</span><span class="text-green">Auto ✓</span></div>
+              <div class="flex-between"><span>Income Cert</span><span class="text-amber">Manual</span></div>
+            </div>
+
+            <div class="card-title">3. ELIGIBILITY</div>
+            <div style="font-size:12px; margin-bottom:20px; line-height:1.6;">
+              Score: <strong class="text-green">87/100</strong><br>
+              ✓ Income ≤ 2.5L<br>✓ Category = SC<br>✓ State = TN
+            </div>
+
+            <div id="gov-action-btns">
+              <button class="btn-primary w-100" style="width:100%; margin-bottom:10px;" onclick="approveApp(); closePanel();">Approve Application</button>
+              <button class="btn-secondary w-100" style="width:100%;" onclick="document.getElementById('gov-action-btns').classList.add('hidden'); document.getElementById('gov-reject-form').classList.remove('hidden');">Reject</button>
+            </div>
+            <div id="gov-reject-form" class="hidden">
+              <textarea class="input w-100" style="width:100%; height:80px; resize:none; margin-bottom:10px;" placeholder="Please provide a reason for rejection..."></textarea>
+              <div style="display:flex; gap:10px;">
+                <button class="btn-primary" style="flex:1;" onclick="showToast('Application Rejected', 'amber'); closePanel();">Confirm Reject</button>
+                <button class="btn-secondary" style="flex:1;" onclick="document.getElementById('gov-reject-form').classList.add('hidden'); document.getElementById('gov-action-btns').classList.remove('hidden');">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 4: RULE ENGINE -->
+      <div class="screen" id="screen-rules">
+        <div class="mb-4">
+          <select class="input" style="width:300px; font-weight:600;"><option>Pudhumai Penn Scheme</option><option>GoI Post-Matric Scholarship (SC/ST)</option><option>Post-Matric Scholarship for Minorities</option></select>
+        </div>
+
+        <div style="display:flex; gap:20px;">
+          <!-- Left: Builder -->
+          <div class="card" style="flex:6;">
+            <div class="card-title">Eligibility Rules</div>
+            <div style="font-size:12px; margin-bottom:16px;">ALL of the following conditions must be true:</div>
+            
+            <div id="rule-list" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+              <div style="display:flex; gap:8px;">
+                <select class="input" style="flex:2;"><option>Annual Income</option></select>
+                <select class="input" style="flex:1;"><option>≤</option></select>
+                <input type="text" class="input mono" style="flex:2;" value="250000">
+                <button class="btn-ghost">×</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <select class="input" style="flex:2;"><option>Category</option></select>
+                <select class="input" style="flex:1;"><option>is one of</option></select>
+                <input type="text" class="input" style="flex:2;" value="SC, ST">
+                <button class="btn-ghost">×</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <select class="input" style="flex:2;"><option>State of Domicile</option></select>
+                <select class="input" style="flex:1;"><option>=</option></select>
+                <input type="text" class="input" style="flex:2;" value="Tamil Nadu">
+                <button class="btn-ghost">×</button>
+              </div>
+            </div>
+
+            <button class="btn-ghost mb-4">+ Add Condition</button>
+
+            <div style="background:rgba(0,0,0,0.3); border-radius:6px; padding:10px; font-family:var(--mono); font-size:12px; color:var(--blue); margin-bottom:20px;">
+              income <= 250000 AND category IN ['SC','ST'] AND state == 'Tamil Nadu'
+            </div>
+
+            <button class="btn-primary" onclick="showToast('Rules saved and applied to 1,842 applications ✓')">Save Rules</button>
+          </div>
+
+          <!-- Right: Preview -->
+          <div class="card" style="flex:4;">
+            <div class="flex-between mb-4">
+              <div class="card-title" style="margin:0;">Live Preview</div>
+              <span class="pill" style="border:1px solid var(--border); color:var(--muted);">Updates in real-time</span>
+            </div>
+            <div style="font-size:12px; margin-bottom:12px;">Test with a student profile:</div>
+            
+            <div class="grid-half" style="margin-bottom:20px;">
+              <div><div class="label">Income</div><input type="text" class="input" value="180000" id="test-inc" oninput="testRules()"></div>
+              <div><div class="label">Category</div><select class="input" id="test-cat" onchange="testRules()"><option>SC</option><option>Gen</option></select></div>
+            </div>
+
+            <div id="preview-result" style="padding:16px; border-radius:8px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); text-align:center;">
+              <div class="text-green" style="font-size:24px; font-weight:600; margin-bottom:4px;">ELIGIBLE</div>
+              <div style="font-size:12px; color:var(--sub);">Meets all conditions</div>
+              <div style="text-align:left; font-size:12px; margin-top:16px; color:var(--sub);">
+                <div class="text-green">✓ Income ₹1.8L ≤ ₹2.5L</div>
+                <div class="text-green">✓ Category: SC</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- SCREEN: AADHAAR UIDAI API MANAGEMENT -->
+      <div class="screen" id="screen-aadhaar">
+        <!-- Health Overview Cards -->
+        <div class="grid-4">
+          <div class="card metric-card green">
+            <div class="label">API STATUS</div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+              <div class="live-dot" style="width:10px; height:10px;"></div>
+              <span style="font-size:18px; font-weight:600; color:var(--green);">Operational</span>
+            </div>
+            <div class="metric-delta" style="color:var(--green);">99.97% uptime (30d)</div>
+          </div>
+          <div class="card metric-card blue">
+            <div class="label">OTP REQUESTS TODAY</div>
+            <div class="value" id="uidai-otp-count">0</div>
+            <div class="metric-delta text-green">▲ 12% vs yesterday</div>
+          </div>
+          <div class="card metric-card amber">
+            <div class="label">AVG RESPONSE TIME</div>
+            <div class="value" id="uidai-latency">0</div>
+            <div class="metric-delta">Target: &lt; 500ms</div>
+          </div>
+          <div class="card metric-card red">
+            <div class="label">FAILED REQUESTS</div>
+            <div class="value" id="uidai-failed">0</div>
+            <div class="metric-delta text-green">0.03% failure rate</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:16px; margin-bottom:20px;">
+          <!-- Endpoint Health -->
+          <div class="card" style="flex:1;">
+            <div class="flex-between mb-4">
+              <div class="card-title" style="margin:0;">UIDAI API Endpoints</div>
+              <span class="pill" style="background:rgba(16,185,129,0.1); color:var(--green); border:1px solid rgba(16,185,129,0.25);"><div class="live-dot" style="width:6px; height:6px; margin-right:4px;"></div> All Healthy</span>
+            </div>
+            <table style="width:100%;">
+              <thead>
+                <tr><th>Endpoint</th><th>Method</th><th>Status</th><th>Latency</th><th>Last Checked</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-size:12px;"><code style="color:var(--blue); background:rgba(59,130,246,0.1); padding:2px 6px; border-radius:4px; font-family:var(--mono);">/uidai/otp/generate</code></td>
+                  <td><span style="color:var(--green); font-family:var(--mono); font-size:11px; font-weight:600;">POST</span></td>
+                  <td><span class="pill verified">200 OK</span></td>
+                  <td class="td-mono" style="font-size:13px;">142ms</td>
+                  <td class="text-muted" style="font-size:12px;">2s ago</td>
+                </tr>
+                <tr>
+                  <td style="font-size:12px;"><code style="color:var(--blue); background:rgba(59,130,246,0.1); padding:2px 6px; border-radius:4px; font-family:var(--mono);">/uidai/otp/verify</code></td>
+                  <td><span style="color:var(--amber); font-family:var(--mono); font-size:11px; font-weight:600;">POST</span></td>
+                  <td><span class="pill verified">200 OK</span></td>
+                  <td class="td-mono" style="font-size:13px;">156ms</td>
+                  <td class="text-muted" style="font-size:12px;">5s ago</td>
+                </tr>
+                <tr>
+                  <td style="font-size:12px;"><code style="color:var(--blue); background:rgba(59,130,246,0.1); padding:2px 6px; border-radius:4px; font-family:var(--mono);">/uidai/ekyc/pull</code></td>
+                  <td><span style="color:var(--purple); font-family:var(--mono); font-size:11px; font-weight:600;">GET</span></td>
+                  <td><span class="pill verified">200 OK</span></td>
+                  <td class="td-mono" style="font-size:13px;">312ms</td>
+                  <td class="text-muted" style="font-size:12px;">8s ago</td>
+                </tr>
+                <tr>
+                  <td style="font-size:12px;"><code style="color:var(--blue); background:rgba(59,130,246,0.1); padding:2px 6px; border-radius:4px; font-family:var(--mono);">/uidai/dedup/check</code></td>
+                  <td><span style="color:var(--purple); font-family:var(--mono); font-size:11px; font-weight:600;">GET</span></td>
+                  <td><span class="pill verified">200 OK</span></td>
+                  <td class="td-mono" style="font-size:13px;">89ms</td>
+                  <td class="text-muted" style="font-size:12px;">12s ago</td>
+                </tr>
+                <tr>
+                  <td style="font-size:12px;"><code style="color:var(--blue); background:rgba(59,130,246,0.1); padding:2px 6px; border-radius:4px; font-family:var(--mono);">/uidai/vid/tokenize</code></td>
+                  <td><span style="color:var(--green); font-family:var(--mono); font-size:11px; font-weight:600;">POST</span></td>
+                  <td><span class="pill verified">200 OK</span></td>
+                  <td class="td-mono" style="font-size:13px;">67ms</td>
+                  <td class="text-muted" style="font-size:12px;">15s ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Rate Limiting & Quota -->
+          <div style="width:320px; display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <div class="card-title">API Quota &amp; Rate Limits</div>
+              <div style="margin-bottom:16px;">
+                <div class="flex-between mb-1"><span style="font-size:12px;">Daily OTP Quota</span><span class="mono" style="font-size:12px; color:var(--sub);">1,847 / 10,000</span></div>
+                <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;"><div style="width:18.47%; height:100%; background:var(--green); border-radius:3px;"></div></div>
+              </div>
+              <div style="margin-bottom:16px;">
+                <div class="flex-between mb-1"><span style="font-size:12px;">eKYC Pulls</span><span class="mono" style="font-size:12px; color:var(--sub);">3,104 / 5,000</span></div>
+                <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;"><div style="width:62%; height:100%; background:var(--amber); border-radius:3px;"></div></div>
+              </div>
+              <div>
+                <div class="flex-between mb-1"><span style="font-size:12px;">Rate Limit (per min)</span><span class="mono" style="font-size:12px; color:var(--sub);">24 / 100</span></div>
+                <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;"><div style="width:24%; height:100%; background:var(--blue); border-radius:3px;"></div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">API Configuration</div>
+              <div style="font-size:12px; color:var(--sub); line-height:1.8;">
+                <div class="flex-between"><span class="text-muted">Environment</span><span class="pill verified" style="font-size:10px;">Production</span></div>
+                <div class="flex-between"><span class="text-muted">Auth Mode</span><strong>OAuth 2.0 + VID</strong></div>
+                <div class="flex-between"><span class="text-muted">ASA License</span><strong>ASA-TN-2024-0817</strong></div>
+                <div class="flex-between"><span class="text-muted">AUA Code</span><strong>SCHLRNXS-001</strong></div>
+                <div class="flex-between"><span class="text-muted">Sub-AUA</span><strong>Scholar Nexus TN</strong></div>
+                <div class="flex-between"><span class="text-muted">Key Expiry</span><strong class="text-green">14 Nov 2026</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live API Log -->
+        <div class="card">
+          <div class="flex-between mb-4">
+            <div class="card-title" style="margin:0;">Live OTP Request Log</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="pill" style="background:rgba(16,185,129,0.1); color:var(--green); border:1px solid rgba(16,185,129,0.25);"><div class="live-dot" style="width:6px; height:6px; margin-right:4px;"></div> Streaming</span>
+              <button class="btn-ghost" style="border:1px solid var(--border);" onclick="clearAadhaarLog()">Clear Log</button>
+            </div>
+          </div>
+          <div class="terminal" id="aadhaar-api-log" style="height:280px;">
+            <div class="term-line"><span class="term-time">14:24:12</span><span class="term-method">POST</span><span class="term-url">/uidai/otp/generate   SN-04815  → Aadhaar ****7821</span><span class="term-status ok">200 OK</span><span class="term-latency">142ms</span></div>
+            <div class="term-line"><span class="term-time">14:24:10</span><span class="term-method">POST</span><span class="term-url">/uidai/otp/verify     SN-04814  → OTP Validated</span><span class="term-status ok">200 OK</span><span class="term-latency">89ms</span></div>
+            <div class="term-line"><span class="term-time">14:24:08</span><span class="term-method">GET </span><span class="term-url">/uidai/ekyc/pull      SN-04814  → Demographics fetched</span><span class="term-status ok">200 OK</span><span class="term-latency">312ms</span></div>
+            <div class="term-line"><span class="term-time">14:24:05</span><span class="term-method">GET </span><span class="term-url">/uidai/dedup/check    SN-04813  → No duplicates</span><span class="term-status ok">200 OK</span><span class="term-latency">67ms</span></div>
+            <div class="term-line"><span class="term-time">14:24:01</span><span class="term-method">POST</span><span class="term-url">/uidai/vid/tokenize   SN-04813  → VID token created</span><span class="term-status ok">200 OK</span><span class="term-latency">54ms</span></div>
+            <div class="term-line"><span class="term-time">14:23:58</span><span class="term-method">POST</span><span class="term-url">/uidai/otp/generate   SN-04812  → Aadhaar ****4521</span><span class="term-status ok">200 OK</span><span class="term-latency">156ms</span></div>
+            <div class="term-line"><span class="term-time">14:23:55</span><span class="term-method">POST</span><span class="term-url">/uidai/otp/verify     SN-04811  → OTP Expired</span><span class="term-status err">408 —</span><span class="term-latency">203ms</span></div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="screen" id="screen-digilocker">
+        <div class="grid-4" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="card"><div class="label">Auto-Fetched</div><div class="value text-green">76%</div></div>
+          <div class="card"><div class="label">Manual Fallback</div><div class="value text-amber">24%</div></div>
+          <div class="card"><div class="label">Failed Verifications</div><div class="value text-red">0%</div></div>
+        </div>
+
+        <div style="display:flex; gap:20px;">
+          <!-- Config -->
+          <div style="flex:1;">
+            <div class="card mb-4">
+              <div class="card-title">Document Types</div>
+              <table style="width:100%; font-size:13px;">
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 0;">Aadhaar Card</td><td class="text-muted">UIDAI</td><td class="text-green">✓ Available</td><td>ON</td></tr>
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 0;">10th Marksheet</td><td class="text-muted">NAD</td><td class="text-green">✓ Available</td><td>ON</td></tr>
+                <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px 0;">Community Cert</td><td class="text-muted">Revenue</td><td class="text-green">✓ Available</td><td>ON</td></tr>
+                <tr><td style="padding:8px 0;">Income Cert</td><td class="text-muted">Revenue</td><td class="text-amber">⚠ Partial</td><td>ON</td></tr>
+              </table>
+            </div>
+            <div class="card" style="border:1px dashed var(--amber); background:rgba(245,158,11,0.05);">
+              <div class="card-title text-amber">Manual Upload Fallback Zone</div>
+              <p class="mb-4">When DigiLocker fetch fails, students see this upload zone. Supported: PDF, JPG, PNG · Max 5MB · Auto-scanned for tampering.</p>
+              <div style="display:flex; gap:12px;">
+                <label class="btn-primary" style="cursor:pointer; display:inline-flex; align-items:center;">
+                  <input type="file" style="display:none;" accept=".pdf,.jpg,.png">
+                  Upload from Computer
+                </label>
+                <button class="btn-secondary" style="display:inline-flex; align-items:center; gap:8px;" onclick="showToast('Dropbox Chooser API Invoked', 'blue')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L5 6l7 4-7 4 7 4 7-4-7-4 7-4zM5 16l7 4 7-4v4l-7 4-7-4z"/></svg> Upload from Dropbox
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Log -->
+          <div class="card" style="flex:1;">
+            <div class="flex-between mb-4">
+              <div class="card-title" style="margin:0;">API Call Log</div>
+              <span class="pill" style="border:1px solid var(--border); color:var(--muted);">Simulated</span>
+            </div>
+            <!-- [API] GET /api/digilocker/fetch → replace animation with real call -->
+            <div class="terminal" id="api-log">
+              <div style="color:var(--muted); margin-bottom:12px;">[Note: In production, replace BASE_URL with live UIDAI/MeitY API endpoints and inject API keys from environment variables]</div>
+              <div class="term-line"><span class="term-time">14:23:41</span><span class="term-method">GET</span><span class="term-url">/digilocker/aadhaar/pull SN-04813</span><span class="term-status ok">200 OK</span><span class="term-latency">342ms</span></div>
+              <div class="term-line"><span class="term-time">14:23:40</span><span class="term-method">GET</span><span class="term-url">/digilocker/marksheet/10 SN-04813</span><span class="term-status ok">200 OK</span><span class="term-latency">891ms</span></div>
+              <div class="term-line"><span class="term-time">14:23:39</span><span class="term-method">POST</span><span class="term-url">/uidai/otp/verify        SN-04812</span><span class="term-status ok">200 OK</span><span class="term-latency">156ms</span></div>
+              <div class="term-line"><span class="term-time">14:23:38</span><span class="term-method">GET</span><span class="term-url">/digilocker/caste-cert   SN-04811</span><span class="term-status err">404 —</span><span class="term-latency">203ms</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 6: DISBURSEMENTS -->
+      <div class="screen" id="screen-disbursements">
+        <div class="grid-4">
+          <div class="card"><div class="label">Total Disbursed</div><div class="value">₹2.4 Cr</div></div>
+          <div class="card"><div class="label">Success Rate</div><div class="value text-green">97.2%</div></div>
+          <div class="card"><div class="label">Avg Transfer Time</div><div class="value">4.2s</div></div>
+          <div class="card"><div class="label">Failed</div><div class="value text-red">74</div></div>
+        </div>
+
+        <div class="card" style="padding:0;">
+          <div class="flex-between" style="padding: 16px;">
+            <div class="card-title" style="margin:0;">Pending Disbursements</div>
+            <button class="btn-primary" onclick="initiateDbt()">Initiate Bulk DBT</button>
+          </div>
+          <table style="width:100%;">
+            <thead>
+              <tr><th>App ID</th><th>Student</th><th>Bank</th><th>Mode</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody id="dbt-tbody">
+              <!-- [API] POST /api/disbursements/initiate → replace mock status update -->
+              <tr><td class="td-mono text-muted">SN-04808</td><td>Murugan Selvam</td><td class="td-mono">Canara●●221</td><td><span class="pill" style="background:var(--surface); border:1px solid var(--border);">PFMS</span></td><td class="td-mono">₹15,000</td><td><span class="pill pending dbt-status">Initiated</span></td></tr>
+              <tr><td class="td-mono text-muted">SN-04802</td><td>Arun Kumar</td><td class="td-mono">HDFC●●9912</td><td><span class="pill" style="background:var(--surface); border:1px solid var(--border);">NEFT</span></td><td class="td-mono">₹25,000</td><td><span class="pill pending dbt-status">Initiated</span></td></tr>
+              <tr><td class="td-mono text-muted">SN-04806</td><td>Suresh Babu</td><td class="td-mono">SBI●●3341</td><td><span class="pill" style="background:var(--surface); border:1px solid var(--border);">Rzrpay</span></td><td class="td-mono">₹30,000</td><td><span class="pill pending dbt-status">Initiated</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SCREEN 7: INSTITUTIONS -->
+      <div class="screen" id="screen-institutions">
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:16px;">
+          <div class="card">
+            <div class="flex-between mb-3">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="logo-sq" style="background:var(--blue);">SR</div>
+                <div>
+                  <div style="font-weight:600; font-size:14px;">SRM Institutions</div>
+                  <div class="label">College · Chennai</div>
+                </div>
+              </div>
+              <span class="pill" style="background:rgba(59,130,246,0.1); color:var(--blue);">Pro</span>
+            </div>
+            <div style="display:flex; gap:20px; font-size:12px; color:var(--muted); margin-bottom:16px;">
+              <div><strong class="text-text">3</strong> schemes</div>
+              <div><strong class="text-text">842</strong> students</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" style="flex:1;" onclick="openInstModal('SRM Institutions', 'Pro')">Configure Portal</button>
+              <button class="btn-ghost" style="border:1px solid var(--border);" onclick="openInstModal('SRM Institutions', 'Pro')">Details</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex-between mb-3">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="logo-sq" style="background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white;">SA</div>
+                <div>
+                  <div style="font-weight:600; font-size:14px;">Sairam Institutions</div>
+                  <div class="label">College · Chennai</div>
+                </div>
+              </div>
+              <span class="pill" style="background:rgba(255,255,255,0.05); color:var(--muted);">Freemium</span>
+            </div>
+            <div style="display:flex; gap:20px; font-size:12px; color:var(--muted); margin-bottom:16px;">
+              <div><strong class="text-text">1</strong> schemes</div>
+              <div><strong class="text-text">318</strong> students</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" style="flex:1;" onclick="openInstModal('Sairam Institutions', 'Freemium')">Configure Portal</button>
+              <button class="btn-ghost" style="border:1px solid var(--border);" onclick="openInstModal('Sairam Institutions', 'Freemium')">Details</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex-between mb-3">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="logo-sq" style="background:#EAB308;">SS</div>
+                <div>
+                  <div style="font-weight:600; font-size:14px;">SSN Institutions</div>
+                  <div class="label">College · Chennai</div>
+                </div>
+              </div>
+              <span class="pill" style="background:rgba(234,179,8,0.1); color:#EAB308; border-color:rgba(234,179,8,0.3);">Enterprise</span>
+            </div>
+            <div style="display:flex; gap:20px; font-size:12px; color:var(--muted); margin-bottom:16px;">
+              <div><strong class="text-text">1</strong> schemes</div>
+              <div><strong class="text-text">622</strong> students</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" style="flex:1;" onclick="openInstModal('Infosys Foundation', 'Enterprise')">Configure Portal</button>
+              <button class="btn-ghost" style="border:1px solid var(--border);" onclick="openInstModal('Infosys Foundation', 'Enterprise')">Details</button>
+            </div>
+          </div>
+          <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; background:transparent; border: 2px dashed var(--border); transition: all 0.2s ease; min-height: 180px; color: var(--sub);" onmouseover="this.style.borderColor='var(--blue)'; this.style.color='var(--blue)';" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--sub)';" onclick="showToast('Add Institution API not integrated yet', 'amber')">
+            <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; margin-bottom:12px; font-size:24px; color: currentColor;">+</div>
+            <div style="font-weight:600; font-size:14px;">Add Institution</div>
+            <div class="label" style="margin-top:4px;">Integrate new nodal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 8: REPORTS -->
+      <div class="screen" id="screen-reports">
+        <div class="grid-half">
+          <div class="card">
+            <div class="card-title">Download Reports</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="flex-between" style="padding:10px; border:1px solid var(--border); border-radius:6px;">
+                <div><div style="font-size:13px; font-weight:500;">Beneficiary Report</div><div class="label">CSV</div></div>
+                <button class="btn-secondary" onclick="dlReport()">Download</button>
+              </div>
+              <div class="flex-between" style="padding:10px; border:1px solid var(--border); border-radius:6px;">
+                <div><div style="font-size:13px; font-weight:500;">80G Certificate Batch</div><div class="label">PDF</div></div>
+                <button class="btn-secondary" onclick="dlReport()">Download</button>
+              </div>
+              <div class="flex-between" style="padding:10px; border:1px solid var(--border); border-radius:6px;">
+                <div><div style="font-size:13px; font-weight:500;">DPDP Consent Register</div><div class="label">CSV</div></div>
+                <button class="btn-secondary" onclick="dlReport()">Download</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">DPDP Act 2023 Compliance</div>
+            <div style="font-size:13px; color:var(--sub); display:flex; flex-direction:column; gap:12px;">
+              <div><span class="text-green">✓</span> Explicit consent collected before Aadhaar verification</div>
+              <div><span class="text-green">✓</span> VID tokens used — raw Aadhaar not stored in database</div>
+              <div><span class="text-green">✓</span> Data minimization — only scholarship-relevant fields collected</div>
+              <div><span class="text-green">✓</span> Consent withdrawal mechanism available to students</div>
+              <div><span class="text-green">✓</span> Data retention policy: auto-delete after 3 years</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- INSTITUTION CONFIG MODAL -->
+  <div class="overlay" id="inst-modal">
+    <div class="modal">
+      <button class="close-btn" onclick="document.getElementById('inst-modal').classList.remove('show')">×</button>
+      <h2 class="mb-2" id="inst-modal-title">Configure Institution</h2>
+      <p class="mb-4">Manage portal access and compliance details for this L1 verification node.</p>
+      
+      <div class="grid-half mb-4">
+        <div class="input-group"><div class="input-label">SUBSCRIPTION TIER</div>
+          <select class="input" id="inst-modal-tier">
+            <option value="Pro">Pro Plan</option>
+            <option value="Freemium">Freemium</option>
+            <option value="Enterprise">Enterprise</option>
+          </select>
+        </div>
+        <div class="input-group"><div class="input-label">STATUS</div>
+          <select class="input">
+            <option>Active</option>
+            <option>Suspended</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card-title">Nodal Officer Mapping</div>
+      <div class="input-group mb-4">
+        <input type="text" class="input" value="Dr. R. Subramaniam (Principal)">
+      </div>
+
+      <div class="card-title">API Integration Features</div>
+      <label class="checkbox-lbl"><input type="checkbox" checked> Allow auto-forwarding for verified scholars</label>
+      <label class="checkbox-lbl"><input type="checkbox" checked> ERP Data sync enabled (Attendance/Grades)</label>
+      <label class="checkbox-lbl"><input type="checkbox"> Strict KYC for Nodal Officers</label>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px;">
+        <button class="btn-secondary" onclick="document.getElementById('inst-modal').classList.remove('show')">Cancel</button>
+        <button class="btn-primary" onclick="document.getElementById('inst-modal').classList.remove('show'); showToast('Institution configuration saved');">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-bin"></div>
+
+  <script>
+    // Boot sequence
+    setTimeout(() => {
+      document.getElementById('loader-overlay').style.display = 'none';
+      initApp();
+    }, 800);
+
+    // --- NAVIGATION ---
+    const navItems = document.querySelectorAll('.nav-item');
+    const screens = document.querySelectorAll('.screen');
+    const tbTitle = document.getElementById('tb-title');
+    const tbSub = document.getElementById('tb-sub');
+
+    const pageMeta = {
+      'screen-dashboard': { t: 'Overview Dashboard', s: 'May 2026 · Tamil Nadu · 7 Institutions' },
+      'screen-applications': { t: 'Applications', s: '4,812 total · Last updated just now' },
+      'screen-wizard': { t: 'New Application', s: 'Step 1 of 5 — Personal Details' },
+      'screen-disbursements': { t: 'Disbursements', s: '₹2.4 Cr disbursed · 2,641 students credited' },
+      'screen-aadhaar': { t: 'Aadhaar UIDAI API Management', s: 'Health monitoring · Endpoint status · Live request log' },
+      'screen-digilocker': { t: 'DigiLocker Integration', s: 'Automated document verification · MeitY approved' },
+      'screen-rules': { t: 'Eligibility Rule Engine', s: 'No-code rule configuration · Changes apply instantly' },
+      'screen-institutions': { t: 'Institutions', s: '7 onboarded · Phase 1' },
+      'screen-reports': { t: 'Reports & Compliance', s: 'DPDP Act 2023 · Aadhaar Act 2016 · 80G Compliance' }
+    };
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        
+        const targetId = item.getAttribute('data-target');
+        screens.forEach(s => s.classList.remove('active'));
+        document.getElementById(targetId).classList.add('active');
+
+        tbTitle.textContent = pageMeta[targetId].t;
+        tbSub.textContent = pageMeta[targetId].s;
+      });
+    });
+
+    // --- ANIMATIONS ---
+    function animateValue(obj, start, end, duration) {
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const val = Math.floor(progress * (end - start) + start);
+        obj.innerHTML = val.toLocaleString();
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    function initApp() {
+      // Dashboard Counters
+      animateValue(document.getElementById("count-apps"), 0, 4812, 1200);
+      animateValue(document.getElementById("count-veri"), 0, 3104, 1200);
+      animateValue(document.getElementById("count-pend"), 0, 318, 1200);
+
+      // UIDAI Screen Counters
+      animateValue(document.getElementById("uidai-otp-count"), 0, 1847, 1200);
+      const latEl = document.getElementById("uidai-latency");
+      latEl.textContent = '153ms';
+      animateValue(document.getElementById("uidai-failed"), 0, 6, 1200);
+
+      // Funnel
+      setTimeout(() => {
+        document.querySelectorAll('.f-bar-fill').forEach(bar => {
+          bar.style.width = bar.getAttribute('data-w');
+        });
+      }, 100);
+
+      // DigiLocker Terminal
+      setInterval(() => {
+        if(document.getElementById('screen-digilocker').classList.contains('active')) {
+          const log = document.getElementById('api-log');
+          const d = new Date();
+          const time = `${d.getHours()}:${d.getMinutes()}:${d.getSeconds()}`;
+          const id = 'SN-' + Math.floor(1000 + Math.random() * 9000);
+          const ms = Math.floor(50 + Math.random() * 300);
+          log.insertAdjacentHTML('afterbegin', `<div class="term-line"><span class="term-time">${time}</span><span class="term-method">GET</span><span class="term-url">/digilocker/ping         ${id}</span><span class="term-status ok">200 OK</span><span class="term-latency">${ms}ms</span></div>`);
+        }
+      }, 3000);
+
+      // Aadhaar UIDAI Live Log
+      const uidaiEndpoints = [
+        { method: 'POST', url: '/uidai/otp/generate', desc: 'OTP Sent' },
+        { method: 'POST', url: '/uidai/otp/verify', desc: 'OTP Validated' },
+        { method: 'GET ', url: '/uidai/ekyc/pull', desc: 'Demographics fetched' },
+        { method: 'GET ', url: '/uidai/dedup/check', desc: 'No duplicates' },
+        { method: 'POST', url: '/uidai/vid/tokenize', desc: 'VID token created' }
+      ];
+      setInterval(() => {
+        if(document.getElementById('screen-aadhaar').classList.contains('active')) {
+          const log = document.getElementById('aadhaar-api-log');
+          const d = new Date();
+          const time = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+          const ep = uidaiEndpoints[Math.floor(Math.random() * uidaiEndpoints.length)];
+          const id = 'SN-0' + Math.floor(4800 + Math.random() * 200);
+          const ms = Math.floor(40 + Math.random() * 350);
+          const isErr = Math.random() < 0.05;
+          const status = isErr ? '<span class="term-status err">408 —</span>' : '<span class="term-status ok">200 OK</span>';
+          const desc = isErr ? 'Timeout' : ep.desc;
+          log.insertAdjacentHTML('afterbegin', `<div class="term-line"><span class="term-time">${time}</span><span class="term-method">${ep.method}</span><span class="term-url">${ep.url.padEnd(22)}${id}  → ${desc}</span>${status}<span class="term-latency">${ms}ms</span></div>`);
+        }
+      }, 2500);
+    }
+
+    function clearAadhaarLog() {
+      document.getElementById('aadhaar-api-log').innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px;">Log cleared. New entries will appear in real-time.</div>';
+    }
+
+    // --- TOASTS ---
+    function showToast(msg, type='success') {
+      const bin = document.getElementById('toast-bin');
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = msg;
+      bin.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    // --- WIZARD ---
+    const checkInputs = document.querySelectorAll('#wiz-step-5 input[type="checkbox"]');
+    const btnSubmit = document.getElementById('btn-final-submit');
+    let esigned = false;
+    
+    checkInputs.forEach(cb => cb.addEventListener('change', checkSubmit));
+    function checkSubmit() {
+      let all = true;
+      checkInputs.forEach(cb => { if(!cb.checked) all = false; });
+      btnSubmit.disabled = !(all && esigned);
+    }
+
+    function nextStep(n) {
+      if(n === 4) {
+        const cat = document.getElementById('student-category').value;
+        const gender = document.getElementById('student-gender').value;
+        const incStr = document.getElementById('student-income').value;
+        const inc = parseInt(incStr.replace(/[^0-9]/g, '')) || 0;
+        
+        if(document.getElementById('scheme-eligibility-summary')) {
+           document.getElementById('scheme-eligibility-summary').innerHTML = `✓ Based on student profile: ${cat} category · Income ₹${(inc/100000).toFixed(1)}L · Gender: ${gender}`;
+        }
+        if(document.getElementById('review-category')) document.getElementById('review-category').innerHTML = `${cat} Category`;
+
+        const rules = [
+            () => (cat === 'SC' || cat === 'ST') && inc <= 250000,
+            () => (cat === 'SC' || cat === 'ST') && inc <= 250000,
+            () => cat === 'OBC',
+            () => gender === 'Female',
+            () => gender === 'Male',
+            () => cat === 'Minority',
+            () => cat === 'Minority' && inc <= 250000,
+            () => null,
+            () => (cat === 'SC' || cat === 'ST' || cat === 'OBC') && inc <= 250000,
+            () => (cat === 'SC' || cat === 'ST') && inc <= 250000
+        ];
+
+        const cards = document.querySelectorAll('#wiz-step-4 .scheme-card');
+        let eligibleCount = 0;
+        let totalAmt = 0;
+        const amts = [15000, 12000, 12000, 11000, 11000, 12000, 12000, 12000, 12000, 8000];
+
+        cards.forEach((card, i) => {
+            const isEligible = rules[i]();
+            const titleEl = card.querySelector('div[style*="font-weight:600"]');
+            if(!titleEl) return;
+            const title = titleEl.textContent;
+            const pillContainer = card.querySelector('.pill').parentElement;
+            const checksDiv = card.querySelector('div[id$="-checks"]');
+            const actionDiv = card.lastElementChild;
+
+            if (isEligible === true) {
+                card.className = 'scheme-card selected';
+                card.style.opacity = '1';
+                pillContainer.innerHTML = `<span class="pill eligible">ELIGIBLE</span><div style="font-size:16px; font-weight:600;">${title}</div>`;
+                if(checksDiv) {
+                    checksDiv.innerHTML = `✓ Profile matches all criteria`;
+                    checksDiv.style.color = 'var(--green)';
+                }
+                
+                const newAction = document.createElement('label');
+                newAction.className = 'checkbox-lbl';
+                newAction.innerHTML = `<input type="checkbox" checked> Selected for application`;
+                card.replaceChild(newAction, actionDiv);
+                
+                eligibleCount++;
+                totalAmt += amts[i];
+            } else if (isEligible === false) {
+                card.className = 'scheme-card';
+                card.style.opacity = '0.6';
+                pillContainer.innerHTML = `<span class="pill rejected">NOT ELIGIBLE</span><div style="font-size:16px; font-weight:600;">${title}</div>`;
+                if(checksDiv) {
+                    checksDiv.innerHTML = `✗ Does not match your profile`;
+                    checksDiv.style.color = 'var(--red)';
+                }
+
+                const newAction = document.createElement('button');
+                newAction.className = 'btn-secondary';
+                newAction.disabled = true;
+                newAction.textContent = 'Does not match your profile';
+                card.replaceChild(newAction, actionDiv);
+            } else {
+                card.className = 'scheme-card';
+                card.style.opacity = '1';
+                pillContainer.innerHTML = `<span class="pill pending">CHECK CRITERIA</span><div style="font-size:16px; font-weight:600;">${title}</div>`;
+                if(checksDiv) {
+                    checksDiv.innerHTML = `⚠ Additional criteria required`;
+                    checksDiv.style.color = 'var(--amber)';
+                }
+
+                const newAction = document.createElement('button');
+                newAction.className = 'btn-secondary';
+                newAction.setAttribute('onclick', "showToast('API not integrated yet', 'amber')");
+                newAction.textContent = 'Express Interest';
+                card.replaceChild(newAction, actionDiv);
+            }
+        });
+        
+        const sumEl = document.querySelector('#wiz-step-4 > div[style*="border-top"] > div');
+        if(sumEl) sumEl.textContent = `${eligibleCount} schemes selected · Estimated total: ₹${totalAmt.toLocaleString()}/year`;
+      }
+      
+      for(let i=1; i<=5; i++) {
+        document.getElementById('wiz-step-'+i).classList.add('hidden');
+        const dot = document.getElementById('dot'+i);
+        dot.className = 'prog-dot';
+        if(i < n) dot.classList.add('completed');
+        if(i === n) dot.classList.add('current');
+      }
+      document.getElementById('wiz-step-'+n).classList.remove('hidden');
+      document.getElementById('wiz-fill').style.width = ((n-1)/4)*100 + '%';
+      tbSub.textContent = `Step ${n} of 5`;
+    }
+
+    // [API] POST /api/aadhaar/send-otp → replace setTimeout mock
+    function sendOtp() {
+      const btn = document.getElementById('btn-send-otp');
+      btn.innerHTML = '<span class="spinner"></span> Sending...';
+      setTimeout(() => {
+        btn.innerHTML = 'OTP Sent ✓';
+        document.getElementById('otp-section').classList.remove('hidden');
+        document.querySelector('.otp-box').focus();
+      }, 1500);
+    }
+
+    // OTP auto-advance
+    const otpBoxes = document.querySelectorAll('.otp-box');
+    otpBoxes.forEach((box, i) => {
+      box.addEventListener('input', (e) => {
+        if(e.target.value && i < otpBoxes.length - 1) otpBoxes[i+1].focus();
+      });
+      box.addEventListener('keydown', (e) => {
+        if(e.key === 'Backspace' && !e.target.value && i > 0) otpBoxes[i-1].focus();
+      });
+    });
+
+    function verifyOtp() {
+      const btn = document.getElementById('btn-verify-otp');
+      btn.innerHTML = '<span class="spinner"></span> Verifying...';
+      setTimeout(() => {
+        document.getElementById('aadhaar-input-section').classList.add('hidden');
+        document.getElementById('otp-section').classList.add('hidden');
+        document.getElementById('aadhaar-success').classList.remove('hidden');
+      }, 1000);
+    }
+
+    function startDigiLockerFetch() {
+      const btn = document.getElementById('btn-start-fetch');
+      btn.innerHTML = '<span class="spinner"></span> Fetching...';
+      btn.disabled = true;
+
+      const docs = ['aadhaar', '10th', 'caste', 'income'];
+      docs.forEach(id => {
+        document.getElementById('fc-'+id).querySelector('.fc-status').innerHTML = '<span class="spinner"></span> FETCHING';
+      });
+
+      setTimeout(() => markDoc('aadhaar', true), 800);
+      setTimeout(() => markDoc('10th', true), 1200);
+      setTimeout(() => markDoc('caste', true), 1600);
+      setTimeout(() => {
+        markDoc('income', false);
+        document.getElementById('fallback-zone').classList.remove('hidden');
+        document.getElementById('btn-step3-next').classList.remove('hidden');
+        document.getElementById('fetch-summary').textContent = "3 documents auto-fetched · 1 manually uploaded · 0 pending";
+        btn.classList.add('hidden');
+      }, 2000);
+    }
+
+    function markDoc(id, success) {
+      const card = document.getElementById('fc-'+id);
+      if(success) {
+        card.querySelector('.fc-status').innerHTML = '<span class="text-green">FETCHED ✓</span>';
+        card.style.borderColor = 'var(--green)';
+      } else {
+        card.querySelector('.fc-status').innerHTML = '<span class="text-amber">NOT AVAILABLE</span>';
+        card.style.borderColor = 'var(--amber)';
+      }
+    }
+
+    function doEsign() {
+      const btn = document.getElementById('btn-esign');
+      btn.innerHTML = '<span class="spinner"></span> Validating...';
+      setTimeout(() => {
+        btn.classList.add('hidden');
+        document.getElementById('esign-success').classList.remove('hidden');
+        esigned = true;
+        checkSubmit();
+      }, 1000);
+    }
+
+    function submitApplication() {
+      btnSubmit.innerHTML = '<span class="spinner"></span> Submitting...';
+      setTimeout(() => {
+        document.getElementById('review-layout').classList.add('hidden');
+        document.getElementById('final-success').classList.remove('hidden');
+        showToast('Application submitted successfully ✓');
+      }, 1500);
+    }
+
+    function resetWizard() {
+      // Reset wizard to Step 1
+      for(let i=1; i<=5; i++) {
+        document.getElementById('wiz-step-'+i).classList.add('hidden');
+        const dot = document.getElementById('dot'+i);
+        dot.className = 'prog-dot';
+      }
+      document.getElementById('dot1').classList.add('current');
+      document.getElementById('wiz-step-1').classList.remove('hidden');
+      document.getElementById('wiz-fill').style.width = '0%';
+
+      // Reset Aadhaar OTP (Step 2)
+      document.getElementById('aadhaar-input-section').classList.remove('hidden');
+      document.getElementById('otp-section').classList.add('hidden');
+      document.getElementById('aadhaar-success').classList.remove('hidden');
+      document.getElementById('aadhaar-success').classList.add('hidden');
+      const btnSendOtp = document.getElementById('btn-send-otp');
+      btnSendOtp.innerHTML = 'Send OTP';
+      btnSendOtp.disabled = false;
+      const btnVerifyOtp = document.getElementById('btn-verify-otp');
+      btnVerifyOtp.innerHTML = 'Verify OTP';
+      btnVerifyOtp.disabled = false;
+      document.querySelectorAll('.otp-box').forEach(box => box.value = '');
+
+      // Reset DigiLocker Fetch (Step 3)
+      const docs = ['aadhaar', '10th', 'caste', 'income'];
+      docs.forEach(id => {
+        const card = document.getElementById('fc-'+id);
+        card.querySelector('.fc-status').innerHTML = '<span class="text-muted">WAITING</span>';
+        card.style.borderColor = 'var(--border)';
+      });
+      const btnFetch = document.getElementById('btn-start-fetch');
+      btnFetch.innerHTML = 'Start Auto-Fetch';
+      btnFetch.disabled = false;
+      btnFetch.classList.remove('hidden');
+      document.getElementById('fallback-zone').classList.add('hidden');
+      document.getElementById('btn-step3-next').classList.add('hidden');
+      document.getElementById('fetch-summary').textContent = '';
+
+      // Reset Review & Submit (Step 5)
+      document.getElementById('review-layout').classList.remove('hidden');
+      document.getElementById('final-success').classList.add('hidden');
+      checkInputs.forEach(cb => cb.checked = false);
+      esigned = false;
+      const btnEsign = document.getElementById('btn-esign');
+      btnEsign.innerHTML = 'Sign with Aadhaar e-Sign';
+      btnEsign.classList.remove('hidden');
+      document.getElementById('esign-success').classList.add('hidden');
+      btnSubmit.innerHTML = 'Submit Application';
+      btnSubmit.disabled = true;
+
+      // Update topbar
+      tbSub.textContent = 'Step 1 of 5 — Personal Details';
+    }
+
+    // --- RULES ---
+    function testRules() {
+      const inc = parseInt(document.getElementById('test-inc').value || '0');
+      const cat = document.getElementById('test-cat').value;
+      const res = document.getElementById('preview-result');
+      
+      if(inc <= 250000 && cat === 'SC') {
+        res.style.background = 'rgba(16,185,129,0.1)';
+        res.style.borderColor = 'rgba(16,185,129,0.3)';
+        res.innerHTML = '<div class="text-green" style="font-size:24px; font-weight:600; margin-bottom:4px;">ELIGIBLE</div><div style="font-size:12px; color:var(--sub);">Meets all conditions</div><div style="text-align:left; font-size:12px; margin-top:16px; color:var(--sub);"><div class="text-green">✓ Income ≤ ₹2.5L</div><div class="text-green">✓ Category: '+cat+'</div></div>';
+      } else {
+        res.style.background = 'rgba(239,68,68,0.1)';
+        res.style.borderColor = 'rgba(239,68,68,0.3)';
+        let errs = '';
+        if(inc > 250000) errs += '<div class="text-red">✗ Income > ₹2.5L</div>';
+        else errs += '<div class="text-green">✓ Income ≤ ₹2.5L</div>';
+        if(cat !== 'SC') errs += '<div class="text-red">✗ Category must be SC</div>';
+        else errs += '<div class="text-green">✓ Category: '+cat+'</div>';
+        
+        res.innerHTML = '<div class="text-red" style="font-size:24px; font-weight:600; margin-bottom:4px;">NOT ELIGIBLE</div><div style="font-size:12px; color:var(--sub);">Rules failed</div><div style="text-align:left; font-size:12px; margin-top:16px; color:var(--sub);">'+errs+'</div>';
+      }
+    }
+
+    // --- DISBURSEMENTS ---
+    function initiateDbt() {
+      const pills = document.querySelectorAll('.dbt-status');
+      pills.forEach(p => {
+        p.innerHTML = '<span class="spinner"></span> Processing';
+        p.className = 'pill pending dbt-status';
+      });
+      setTimeout(() => {
+        pills.forEach(p => {
+          p.innerHTML = 'Credited ✓';
+          p.className = 'pill verified dbt-status';
+          p.closest('tr').style.background = 'rgba(16,185,129,0.1)';
+          setTimeout(() => { p.closest('tr').style.background = ''; }, 1000);
+        });
+        showToast('₹80,500 transferred to 5 students via PFMS/NEFT');
+      }, 2000);
+    }
+
+    // --- MODALS & PANELS ---
+    function openPanel() { document.getElementById('detail-panel').classList.add('open'); document.getElementById('app-overlay').classList.add('show'); }
+    function closePanel() { document.getElementById('detail-panel').classList.remove('open'); document.getElementById('app-overlay').classList.remove('show'); }
+    
+    function approveApp() {
+      closePanel();
+      const row = document.getElementById('row-4812');
+      const pill = document.getElementById('pill-4812');
+      pill.className = 'pill verified';
+      pill.textContent = 'Verified';
+      row.style.background = 'rgba(16,185,129,0.1)';
+      setTimeout(() => { row.style.background = ''; }, 1000);
+      showToast('Application SN-04812 Approved');
+    }
+
+    function dlReport() { showToast('Generating report... ScholarNexus_Report.pdf downloaded'); }
+
+    function filterRecent(filterValue, btnElem) {
+      if(btnElem) {
+        document.querySelectorAll('.recent-filter-btn').forEach(b => {
+          b.style.background = 'transparent'; b.style.color = 'var(--sub)';
+        });
+        btnElem.style.background = 'var(--surface)';
+        btnElem.style.color = 'var(--text)';
+      }
+      const rows = document.querySelectorAll('#recent-apps-tbody tr');
+      rows.forEach(row => {
+        const statusText = row.querySelector('.pill').textContent.trim();
+        if(filterValue === 'All' || statusText === filterValue) row.style.display = '';
+        else row.style.display = 'none';
+      });
+    }
+
+    // --- APP FILTERING LOGIC ---
+    let currentFilter = 'All';
+    function filterApps(filterValue, btnElem) {
+      if(btnElem) {
+        document.querySelectorAll('.app-filter-btn').forEach(b => b.style.background = 'transparent');
+        btnElem.style.background = 'rgba(255,255,255,0.05)';
+        currentFilter = filterValue;
+      }
+      const query = document.getElementById('search-apps').value.toLowerCase();
+      const rows = document.querySelectorAll('#apps-tbody tr');
+
+      rows.forEach(row => {
+        const statusText = row.querySelector('.pill').textContent.trim();
+        const rowText = row.textContent.toLowerCase();
+        
+        const matchesFilter = (currentFilter === 'All' || statusText === currentFilter);
+        const matchesSearch = rowText.includes(query);
+
+        if(matchesFilter && matchesSearch) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // --- INSTITUTION MODAL LOGIC ---
+    function openInstModal(name, tier) {
+      document.getElementById('inst-modal-title').textContent = 'Configure: ' + name;
+      document.getElementById('inst-modal-tier').value = tier;
+      document.getElementById('inst-modal').classList.add('show');
+    }
+
+    // --- MANUAL UPLOAD LOGIC ---
+    function handleManualUpload(input) {
+      if(input.files && input.files[0]) {
+        const fileName = input.files[0].name;
+        
+        const uploadStatus = document.getElementById('upload-status');
+        uploadStatus.innerHTML = `✓ ${fileName} uploaded successfully. Scanning...`;
+        uploadStatus.classList.remove('hidden');
+        document.getElementById('upload-buttons-container').classList.add('hidden');
+        
+        setTimeout(() => {
+          uploadStatus.innerHTML = `✓ ${fileName} uploaded and verified.`;
+          
+          const card = document.getElementById('fc-income');
+          card.querySelector('.fc-status').innerHTML = '<span class="text-green">UPLOADED ✓</span>';
+          card.style.borderColor = 'var(--green)';
+          
+          document.getElementById('fetch-summary').textContent = "3 documents auto-fetched · 1 manually uploaded · 0 pending";
+          showToast('Income Certificate uploaded successfully', 'success');
+        }, 1500);
+      }
+    }
+  </script>
+</body>
+</html>
